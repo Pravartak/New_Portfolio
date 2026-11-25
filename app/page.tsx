@@ -1,4 +1,5 @@
-import Sidebar from "./components/Sidebar";
+import Sidebar from "@/app/components/Sidebar";
+import "@/app/data/content";
 
 export default function Home() {
 	return (
