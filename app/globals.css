@@ -11,6 +11,7 @@
   --subtle-text: #8C929D;
   --accent: #B8F25C;
   --accent-tint: rgba(184,242,92,0.10);
+  --ultra: 0.14em;
 }
 
 @theme inline {
@@ -29,6 +30,8 @@
   --color-subtle: var(--subtle-text);
   --color-accent: var(--accent);
   --color-accent-tint: var(--accent-tint);
+
+  --tracking-ultra: var(--ultra);
 }
 
 body {

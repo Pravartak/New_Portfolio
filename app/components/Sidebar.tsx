@@ -25,13 +25,13 @@ const navItems = [
 
 export default function Sidebar() {
 	return (
-		<header className="flex flex-col justify-center lg:justify-between lg:sticky top-0 min-h-svh lg:h-screen space-y-2">
+		<header className="flex flex-col justify-center lg:justify-between lg:sticky top-0 min-h-svh lg:h-screen space-y-2 lg:py-10">
 			<div className="space-y-3">
-				<div className="flex flex-col text-center lg:text-start">
+				<div className="flex flex-col text-center lg:text-start gap-[14px]">
 					<div className="border rounded-full px-3 py-1 w-max font-mono bg-accent-tint text-accent lg:self-start self-center">
 						● Available for work
 					</div>
-					<h1 className="font-heading text-heading text-[44px] lg:text-[52px]">
+					<h1 className="font-heading text-heading text-[44px] lg:text-[52px] leading-[1.02]">
 						Pravartak Ambhore<span className="text-accent">.</span>
 					</h1>
 					<p className="text-[22px] font-heading text-heading">
