@@ -5,7 +5,7 @@ type Experience = {
 	role: string;
 	company: string;
 	description: string;
-	tags?: string[];
+	stack?: string[];
 };
 
 type Project = {
@@ -13,7 +13,7 @@ type Project = {
 	year: string;
 	summary: string;
 	featured?: boolean;
-	tags?: string[];
+	stack?: string[];
 	screenshot: string;
 	liveLink: string;
 	githubLink?: string;
@@ -38,6 +38,7 @@ export const experiences: Experience[] = [
 		company: "APT Solution",
 		description:
 			"APT Solution is a great company which focuses on learning by building. During this internship, I worked on a website for a coaching center and a Shopify storefront making their experiences better.",
+		stack: ["HTML", "JavaScript", "Astro.js", "Tailwind CSS"]
 	},
 	{
 		dateRange: "Apr 2026 - May 2026",
@@ -45,6 +46,7 @@ export const experiences: Experience[] = [
 		company: "Skybrisk",
 		description:
 			"At Skybrisk I learned how full-stack web applications work behind the scenes; I was given a task of creating an end-to-end ERP which featured managing of stocks, products, and bills for the same.",
+		stack: ["HTML", "CSS", "TypeScript", "Express.js", "MongoDB"]
 	},
 ];
 

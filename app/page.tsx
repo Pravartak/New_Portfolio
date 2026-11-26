@@ -1,13 +1,14 @@
-import Sidebar from "@/app/components/Sidebar";
-import About from "@/app/components/About";
+import Sidebar from "./components/Sidebar";
+import About from "./components/About";
+import Experience from "./components/Experience";
 
 export default function Home() {
 	return (
-		<div className="grid grid-cols-1 lg:grid-cols-[440px_1fr] max-w-[1280px] lg:gap-16 px-[20px] lg:px-[48px] mx-auto w-full">
+		<div className="grid grid-cols-1 lg:grid-cols-[440px_minmax(0,1fr)] max-w-[1280px] lg:gap-16 px-[20px] lg:px-[48px] mx-auto w-full">
 			<Sidebar />
 			<main className="flex flex-col gap-28 lg:py-10">
 				<About />
-				<section id="experience">Experience Section</section>
+				<Experience />
 				<section id="projects">Projects Section</section>
 				<section id="contact">Contact Section</section>
 			</main>
