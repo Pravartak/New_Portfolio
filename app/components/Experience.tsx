@@ -1,5 +1,6 @@
 import { experiences } from "../data/content";
 import SectionLabel from "./SectionLabel";
+import Tag from "./Tag";
 
 export default function Experience() {
 	return (
@@ -20,18 +21,18 @@ export default function Experience() {
 							<p>{experience.description}</p>
 							<div className="flex gap-3 flex-wrap">
 								{experience.stack?.map((stack) => (
-										<div
-											key={stack}
-											className="text-xs rounded-full px-3 py-1 w-max font-mono bg-accent-tint text-accent">
-											{stack}
-										</div>
-									))}
+									<Tag key={stack} tagName={stack} />
+								))}
 							</div>
 						</div>
 					</li>
 				))}
 			</ol>
-			<a href="#" className="font-heading font-semibold text-accent">
+			<a
+				href="#"
+				target="_blank"
+				rel="noopener noreferrer"
+				className="font-heading font-semibold text-accent">
 				View full résumé →
 			</a>
 		</section>

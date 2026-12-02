@@ -58,7 +58,8 @@ export const projects: Project[] = [
 			"IdeaMatcher is a platform designed to help developers find teammates, collaborate on projects, and connect with people who share similar interests.",
 		featured: true,
 		screenshot: "/IdeaMatcher.png",
-		liveLink: "https://ideamatcher.vercel.app",
+		stack: ["Next.js", "TypeScript", "Firebase"],
+		liveLink: "https://idea-matcher.vercel.app",
 		githubLink: "https://github.com/Pravartak/IdeaMatcher-Showcase",
 	},
 	{
@@ -67,6 +68,7 @@ export const projects: Project[] = [
 		summary:
 			"URJA is my college's annual fest that is organized by a college committee. I was tasked to create a platform for this annual event to promote this fest and manage registrations online.",
 		screenshot: "/URJA.png",
+		stack: ["Next.js", "TypeScript", "Firebase"],
 		liveLink: "https://urja-fest.vercel.app",
 		githubLink: "https://github.com/Pravartak/Urja_Fest",
 	},
@@ -76,6 +78,7 @@ export const projects: Project[] = [
 		summary:
 			"An ERP for a company to help them manage their product stocks and analyze sales over the time. This web app uses Express for authentication and MongoDB for database.",
 		screenshot: "/ERP_System.png",
+		stack: ["React.js", "JavaScript", "Express.js", "MongoDB"],
 		liveLink: "https://erp-management-system-rho.vercel.app",
 		githubLink: "https://github.com/Pravartak/erp-management-system",
 	},

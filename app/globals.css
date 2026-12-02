@@ -30,6 +30,7 @@
   --color-subtle: var(--subtle-text);
   --color-accent: var(--accent);
   --color-accent-tint: var(--accent-tint);
+  --shadow-glow: 0 0 30px 10px var(--accent-tint);
 
   --tracking-ultra: var(--ultra);
 }

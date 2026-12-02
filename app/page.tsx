@@ -1,6 +1,7 @@
 import Sidebar from "./components/Sidebar";
 import About from "./components/About";
 import Experience from "./components/Experience";
+import Projects from "./components/Projects";
 
 export default function Home() {
 	return (
@@ -9,7 +10,7 @@ export default function Home() {
 			<main className="flex flex-col gap-28 lg:py-10">
 				<About />
 				<Experience />
-				<section id="projects">Projects Section</section>
+				<Projects />
 				<section id="contact">Contact Section</section>
 			</main>
 		</div>
