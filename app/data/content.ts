@@ -85,7 +85,7 @@ export const projects: Project[] = [
 ];
 
 export const contact: Contact = {
-	heading: "Let's build something.",
-	availableServices: "I offer full-stack websites.",
+	heading: "Let's build something",
+	availableServices: "Got a dream that needs deploying? I take on freelance projects. My inbox is open.",
 	email: "pravartakambhore@gmail.com",
 };

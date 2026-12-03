@@ -2,6 +2,7 @@ import Sidebar from "./components/Sidebar";
 import About from "./components/About";
 import Experience from "./components/Experience";
 import Projects from "./components/Projects";
+import Contact from "./components/Contact";
 
 export default function Home() {
 	return (
@@ -11,8 +12,12 @@ export default function Home() {
 				<About />
 				<Experience />
 				<Projects />
-				<section id="contact">Contact Section</section>
+				<Contact />
 			</main>
+			<footer className="lg:col-start-2 text-muted text-[13px] py-12 lg:pb-24">
+					Designed & built by Pravartak. Built with Next.js and Tailwind,
+					deployed on Vercel.
+				</footer>
 		</div>
 	);
 }

@@ -5,9 +5,9 @@ interface LabelProps {
 
 export default function SectionLabel({ number, title }: LabelProps) {
 	return (
-		<p className="flex gap-3 text-xs uppercase tracking-ultra font-mono leading-4">
+		<h2 className="flex gap-3 text-xs uppercase tracking-ultra font-mono leading-4">
 			<span className="text-accent">{number}</span>
 			{title}
-		</p>
+		</h2>
 	);
 }
