@@ -15,9 +15,9 @@ export default function Home() {
 				<Contact />
 			</main>
 			<footer className="lg:col-start-2 text-muted text-[13px] py-12 lg:pb-24">
-					Designed & built by Pravartak. Built with Next.js and Tailwind,
-					deployed on Vercel.
-				</footer>
+				Designed & built by Pravartak. Built with Next.js and Tailwind, deployed
+				on Vercel.
+			</footer>
 		</div>
 	);
 }
