@@ -6,6 +6,7 @@ const INTRO_SCALE = 1.35;
 const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
 const RISE_AT = 80;
 const GLIDE_AT = 1500;
+const REVEAL_AT = 2350;
 
 export default function Hero() {
 	const elemRef = useRef<HTMLDivElement>(null);
@@ -44,6 +45,10 @@ export default function Hero() {
 				elem.style.transitionProperty = "translate, scale"
 			}, GLIDE_AT) : undefined;
 
+			const phase4 = setTimeout(() => {
+				document.documentElement.dataset.intro = "done";
+			}, REVEAL_AT);
+
 			return () => {
 				elem.style.translate = "";
 				elem.style.scale = "";
@@ -52,6 +57,9 @@ export default function Hero() {
 
 				clearTimeout(phase2);
 				clearTimeout(phase3);
+				clearTimeout(phase4);
+
+				delete document.documentElement.dataset.intro;
 			};
 		}
 	}, []);
