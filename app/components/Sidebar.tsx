@@ -29,7 +29,7 @@ export default function Sidebar() {
 		<header className="flex flex-col lg:row-span-2 justify-center lg:justify-between lg:sticky top-0 min-h-svh lg:h-screen space-y-2 lg:py-10">
 			<div className="flex flex-col space-y-3 lg:gap-10">
 				<Hero />
-				<nav className="hidden lg:block lg:scroll-reveal">
+				<nav className="hidden lg:block lg:intro-reveal">
 					<ol className="font-mono text-muted space-y-6">
 						{navItems.map((item) => (
 							<li key={item.href}>
@@ -47,7 +47,7 @@ export default function Sidebar() {
 					</ol>
 				</nav>
 			</div>
-			<div className="flex gap-4 justify-center lg:justify-start scroll-reveal">
+			<div className="flex gap-4 justify-center lg:justify-start intro-reveal">
 				<a
 					href="https://github.com/Pravartak/"
 					target="_blank"
@@ -70,7 +70,7 @@ export default function Sidebar() {
 					Résumé
 				</a>
 			</div>
-			<span className="flex lg:hidden justify-center font-mono text-muted text-sm scroll-reveal">
+			<span className="flex lg:hidden justify-center font-mono text-muted text-sm intro-reveal">
 				SCROLL ↓
 			</span>
 		</header>

@@ -45,13 +45,23 @@ body {
   font-family: var(--font-sans);
 }
 
+@utility intro-reveal {
+  opacity: 0;
+  translate: 0px 32px;
+  transition: translate 0.8s, opacity 0.65s;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  [data-intro = "done"] & {
+    opacity: 1;
+    translate: 0px 0px;
+  }
+}
 
 @utility scroll-reveal {
   opacity: 0;
   translate: 0px 32px;
   transition: translate 0.8s, opacity 0.65s;
-  transition-timing-function: cubic-bezier(0.22,1,0.36,1);
-  [data-intro = "done"] & {
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  [data-intro = "done"] &[data-seen] {
     opacity: 1;
     translate: 0px 0px;
   }
