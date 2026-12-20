@@ -11,10 +11,11 @@ export default function Projects() {
 				<SectionLabel number="03." title="Projects" />
 			</Reveal>
 			<div className="grid lg:grid-cols-2 grid-cols-1 gap-4">
-				{projects.map((project) => (
+				{projects.map((project, index) => (
 					<Reveal
 						key={project.title}
-						className={`flex flex-col ${project.featured ? "lg:col-span-2" : ""}`}>
+						className={`flex flex-col ${project.featured ? "lg:col-span-2" : ""}`}
+						position={index}>
 						<a
 							href={project.liveLink}
 							target="_blank"

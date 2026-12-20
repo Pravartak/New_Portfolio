@@ -10,11 +10,11 @@ export default function Experience() {
 				<SectionLabel number="02." title="Experience" />
 			</Reveal>
 			<ol className="group/list flex flex-col gap-1">
-				{experiences.map((experience) => (
+				{experiences.map((experience, index) => (
 					<li
 						key={experience.company}
 						className="group/row p-3 lg:p-6 lg:-mx-6 lg:hover:bg-surface lg:group-hover/list:opacity-50 lg:hover:opacity-100 transition-[opacity,background,color] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] rounded-2xl">
-						<Reveal className="grid grid-cols-1 lg:grid-cols-[140px_minmax(0,1fr)] gap-6">
+						<Reveal className="grid grid-cols-1 lg:grid-cols-[140px_minmax(0,1fr)] gap-6" position={index}>
 							<span className="text-xs text-muted font-mono">
 								{experience.dateRange}
 							</span>

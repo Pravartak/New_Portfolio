@@ -1,13 +1,18 @@
 "use client";
 
-import { ReactNode, useEffect, useRef } from "react";
+import { ReactNode, useEffect, useRef, CSSProperties } from "react";
 
 interface RevealProps {
 	children: ReactNode;
 	className?: string;
+	position?: number;
 }
 
-export default function Reveal({ children, className }: RevealProps) {
+export default function Reveal({
+	children,
+	className = "",
+	position,
+}: RevealProps) {
 	const revealElement = useRef<HTMLDivElement>(null);
 
 	useEffect(() => {
@@ -34,7 +39,10 @@ export default function Reveal({ children, className }: RevealProps) {
 	}, []);
 
 	return (
-		<div ref={revealElement} className={`scroll-reveal ${className}`}>
+		<div
+			ref={revealElement}
+			className={`scroll-reveal ${className}`}
+			style={{ "--stagger": position } as CSSProperties}>
 			{children}
 		</div>
 	);
