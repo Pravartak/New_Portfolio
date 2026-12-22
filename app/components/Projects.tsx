@@ -3,6 +3,7 @@ import { projects } from "../data/content";
 import Image from "next/image";
 import Tag from "./Tag";
 import Reveal from "./Reveal";
+import { CSSProperties } from "react";
 
 export default function Projects() {
 	return (
@@ -15,6 +16,7 @@ export default function Projects() {
 					<Reveal
 						key={project.title}
 						className={`flex flex-col ${project.featured ? "lg:col-span-2" : ""}`}
+						slide="0px"
 						position={index}>
 						<a
 							href={project.liveLink}
@@ -26,7 +28,8 @@ export default function Projects() {
 									src={project.screenshot}
 									fill
 									alt={`Screenshot of ${project.title}`}
-									className="object-contain"
+									className="cascade-item object-contain"
+									style={{ "--step": 1 } as CSSProperties}
 									sizes={
 										project.featured
 											? "(max-width: 1023px) calc(100vw - 80px), (max-width: 1279px) calc(100vw - 640px), 640px"
@@ -36,15 +39,27 @@ export default function Projects() {
 								/>
 							</div>
 							<div className="flex justify-between">
-								<h3 className="lg:group-hover:text-accent lg:group-focus-visible:text-accent font-heading text-2xl font-semibold transition-[color] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]">
-									{project.title}
+								<h3
+									className="cascade-item font-heading text-2xl font-semibold"
+									style={{ "--step": 2 } as CSSProperties}>
+									<span className="lg:group-hover:text-accent lg:group-focus-visible:text-accent transition-[color] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]">
+										{project.title}
+									</span>
 								</h3>
-								<p>{project.year}</p>
+								<p
+									className="cascade-item"
+									style={{ "--step": 3 } as CSSProperties}>
+									{project.year}
+								</p>
 							</div>
-							<p>{project.summary}</p>
+							<p
+								className="cascade-item"
+								style={{ "--step": 4 } as CSSProperties}>
+								{project.summary}
+							</p>
 							<div className="flex gap-3 flex-wrap">
-								{project.stack?.map((stack) => (
-									<Tag key={stack} tagName={stack} />
+								{project.stack?.map((stack, index) => (
+									<Tag key={stack} tagName={stack} step={5 + index} />
 								))}
 							</div>
 						</a>

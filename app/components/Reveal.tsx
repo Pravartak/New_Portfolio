@@ -6,6 +6,7 @@ interface RevealProps {
 	children: ReactNode;
 	className?: string;
 	position?: number;
+	slide?: string;
 	animateSelf?: boolean;
 }
 
@@ -13,6 +14,7 @@ export default function Reveal({
 	children,
 	className = "",
 	position,
+	slide,
 	animateSelf = true,
 }: RevealProps) {
 	const revealElement = useRef<HTMLDivElement>(null);
@@ -44,7 +46,7 @@ export default function Reveal({
 		<div
 			ref={revealElement}
 			className={`${animateSelf ? 'scroll-reveal' : ''} ${className}`}
-			style={{ "--stagger": position } as CSSProperties}>
+			style={{ "--stagger": position, "--slide": slide } as CSSProperties}>
 			{children}
 		</div>
 	);
