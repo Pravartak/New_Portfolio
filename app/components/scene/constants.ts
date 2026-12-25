@@ -119,6 +119,10 @@ export const SPLASH = { countDesktop: 250, countPhone: 120, size: 0.045 } as con
 /** Screens narrower than this (CSS px) count as phones for particle counts. */
 export const PHONE_MAX_WIDTH = 700;
 
+/** Canvas pixel-ratio cap: full device ratio up to 2 for sharp text, 1.5 once
+ *  PerformanceMonitor reports a sustained low frame rate. */
+export const DPR = { max: 2, lowFps: 1.5 } as const;
+
 /** Two ripple rings on the face, `gap` seconds apart. */
 export const RIPPLE = { gap: 0.18, scaleFrom: 0.05, scaleBy: 1.5, opacity: [0.7, 0.4] } as const;
 
