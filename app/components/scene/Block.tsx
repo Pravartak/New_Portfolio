@@ -3,13 +3,14 @@
 import { useFrame } from "@react-three/fiber";
 import { useRef } from "react";
 import { Color, type BufferGeometry, type Group, type MeshPhysicalMaterial } from "three";
-import { blockPose, createPose } from "./blockPose";
-import { BLOCK_MATERIAL, ENV_INTENSITY_START } from "./constants";
+import { BLOCK_EULER_ORDER, blockPose, createPose } from "./blockPose";
+import { BLOCK_MATERIAL, BLOCK_SIZES, ENV_INTENSITY_START } from "./constants";
 import Drop from "./Drop";
 import { live, useIntroStore } from "./introState";
 import NameEngraving from "./NameEngraving";
 import Ripples from "./Ripples";
 import Splash from "./Splash";
+import { useBlockMode } from "./useBlockMode";
 
 const baseColor = new Color(BLOCK_MATERIAL.color);
 
@@ -21,8 +22,8 @@ interface BlockProps {
 }
 
 /**
- * One block of the deck, posed every frame by blockPose(). Blocks farther
- * back get darker and reflect less. The hero (index 0) also carries the
+ * One block of the ring, posed every frame by blockPose(). Blocks farther
+ * around the ring get darker and reflect less. The hero (index 0) also carries the
  * engraved name and, while the intro plays, the drop, splash and ripples.
  */
 export default function Block({ index, geometry }: BlockProps) {
@@ -31,15 +32,15 @@ export default function Block({ index, geometry }: BlockProps) {
 	const group = useRef<Group>(null);
 	const material = useRef<MeshPhysicalMaterial>(null);
 	const pose = useRef(createPose());
+	const size = BLOCK_SIZES[useBlockMode()];
 
 	useFrame(() => {
-		const p = blockPose(index, pose.current);
+		const p = blockPose(index, size, pose.current);
 		const g = group.current;
 		if (g) {
 			g.visible = p.visible;
-			g.position.set(0, p.y, p.z);
-			g.rotation.set(p.rotX, p.rotY, 0);
-			g.scale.setScalar(p.scale);
+			g.position.set(p.x, p.y, p.z);
+			g.rotation.set(p.rotX, p.rotY, 0, BLOCK_EULER_ORDER);
 		}
 		const m = material.current;
 		if (m) {

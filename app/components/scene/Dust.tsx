@@ -11,18 +11,22 @@ import {
 	type Points,
 	type ShaderMaterial,
 } from "three";
-import { CAMERA_FOV, DUST, LIME, PHONE_MAX_WIDTH } from "./constants";
+import { BLOCK_SIZES, CAMERA_FOV, DUST, LIME, PHONE_MAX_WIDTH, RING } from "./constants";
+import { deck } from "./deckState";
 import { intro, live } from "./introState";
+import { useBlockMode } from "./useBlockMode";
 
-// Each speck rises slowly, wraps around at the top, sways and twinkles.
+// Each speck rises slowly, wraps around at the top, sways and twinkles. uShift
+// slides the whole field sideways as the ring turns, wrapping at the sides.
 const vertexShader = /* glsl */ `
 	attribute vec3 aSeed;
-	uniform float uTime, uFlood, uScale;
+	uniform float uTime, uFlood, uScale, uShift;
 	varying float vAlpha;
 	varying float vMix;
 	void main() {
 		vec3 p = position;
 		p.y = mod(p.y + 4.0 + uTime * (0.05 + aSeed.x * 0.1), 9.5) - 4.0;
+		p.x = mod(p.x + uShift + 10.0, 20.0) - 10.0;
 		p.x += sin(uTime * 0.25 + aSeed.y * 6.283) * 0.35;
 		vec4 mv = modelViewMatrix * vec4(p, 1.0);
 		gl_Position = projectionMatrix * mv;
@@ -63,9 +67,10 @@ function dustGeometry(count: number) {
 	return geometry;
 }
 
-/** Drifting dust that fills the space, brightens with the flood and shifts with the mouse. */
+/** Drifting dust that fills the space, brightens with the flood and shifts with the mouse and the ring. */
 export default function Dust() {
 	const width = useThree((state) => state.size.width);
+	const block = BLOCK_SIZES[useBlockMode()];
 	const points = useRef<Points>(null);
 	const material = useRef<ShaderMaterial>(null);
 
@@ -78,6 +83,7 @@ export default function Dust() {
 			uTime: { value: 0 },
 			uFlood: { value: 0 },
 			uScale: { value: 800 },
+			uShift: { value: 0 },
 			uLime: { value: new Color(LIME) },
 		}),
 		[],
@@ -88,6 +94,7 @@ export default function Dust() {
 			const u = material.current.uniforms;
 			u.uTime.value = clock.elapsedTime;
 			u.uFlood.value = intro.flood;
+			u.uShift.value = -deck.current * block.w * RING.spacingPerWidth * RING.dustParallax;
 			u.uScale.value =
 				(size.height * viewport.dpr) / (2 * Math.tan(MathUtils.degToRad(CAMERA_FOV / 2)));
 		}

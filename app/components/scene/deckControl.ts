@@ -52,12 +52,13 @@ export function goTo(index: number) {
 			.to(deck, { fade: 1, duration: half, ease: "none" });
 	} else {
 		const blocks = Math.abs(to - deck.current);
-		move = gsap.to(deck, {
-			current: to,
-			duration: DECK.moveSeconds + DECK.extraPerBlock * Math.max(0, blocks - 1),
-			ease: "power2.inOut",
-			onComplete: settle,
-		});
+		const duration = DECK.moveSeconds + DECK.extraPerBlock * Math.max(0, blocks - 1);
+		deck.direction = to > deck.current ? 1 : -1;
+		move = gsap
+			.timeline({ onComplete: settle })
+			.to(deck, { current: to, duration, ease: "power2.inOut" }, 0)
+			.to(deck, { travel: 1, duration: duration / 2, ease: "sine.inOut" }, 0)
+			.to(deck, { travel: 0, duration: duration / 2, ease: "sine.inOut" }, duration / 2);
 	}
 
 	useDeckStore.setState({ target: to });
@@ -75,6 +76,7 @@ export function jumpTo(index: number) {
 	move = null;
 	deck.current = index;
 	deck.fade = 1;
+	deck.travel = 0;
 	useDeckStore.setState({ target: index });
 }
 

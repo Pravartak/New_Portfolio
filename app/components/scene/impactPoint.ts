@@ -1,5 +1,5 @@
 import { Euler, Vector3 } from "three";
-import { blockPose, createPose } from "./blockPose";
+import { BLOCK_EULER_ORDER, blockPose, createPose } from "./blockPose";
 import type { BlockSize } from "./constants";
 
 const euler = new Euler();
@@ -10,12 +10,10 @@ const pose = createPose();
  * Writes into `target` and returns it.
  */
 export function impactPoint(size: BlockSize, target: Vector3) {
-	blockPose(0, pose);
-	euler.set(pose.rotX, pose.rotY, 0);
-	target
-		.set(size.impact[0], size.impact[1], size.d / 2)
-		.multiplyScalar(pose.scale)
-		.applyEuler(euler);
+	blockPose(0, size, pose);
+	euler.set(pose.rotX, pose.rotY, 0, BLOCK_EULER_ORDER);
+	target.set(size.impact[0], size.impact[1], size.d / 2).applyEuler(euler);
+	target.x += pose.x;
 	target.y += pose.y;
 	target.z += pose.z;
 	return target;

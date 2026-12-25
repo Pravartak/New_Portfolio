@@ -131,31 +131,49 @@ export const FLOOR_BELOW = 0.95;
 /** Drifting dust particles; phones get fewer. */
 export const DUST = { countDesktop: 520, countPhone: 260 } as const;
 
-// Deck (plan "Deck navigation"; where the plan and mockup differ, these are the mockup's).
+// Deck (plan "Deck navigation", changed 2026-12-25: the blocks stand on a
+// ring that turns sideways, with the knob on top, instead of flipping upward).
 
 export const DECK = {
-	/** One-block move, ease-in-out cubic; each extra block (side dots) adds `extraPerBlock`. */
-	moveSeconds: 0.95,
-	extraPerBlock: 0.25,
+	/** One-block turn, ease-in-out cubic; each extra block (side dots) adds `extraPerBlock`. */
+	moveSeconds: 1.4,
+	extraPerBlock: 0.3,
 	/** Input stays locked this long after a move ends. */
 	lockSeconds: 0.3,
-	/** Reduced motion: a fade out and back in instead of the flip. */
+	/** Reduced motion: a fade out and back in instead of the turn. */
 	reducedSeconds: 0.35,
-	/** Blocks behind the front one, per step of offset r. The plan says y 0.30; the mockup uses 0.42. */
-	behind: { y: 0.42, z: 1.25, scale: 0.05, tilt: 0.03, dim: 0.3, hideAfter: 3.6 },
-	/** The front block flipping away, per unit of t = −r. */
-	out: { rise: 3.4, toward: 1.8, tilt: 1.15, hideAfter: 1.25 },
-	/** Before the intro's deck slide-in, the blocks behind sit this many steps farther back. */
-	slideInSteps: 2.2,
+	/** Mid-turn the camera eases back by this share of its distance... */
+	cameraPull: 0.08,
+	/** ...and leads toward where the deck is heading by this many units. */
+	cameraSway: 0.35,
+} as const;
+
+/**
+ * The ring the blocks stand on, in multiples of the block width: neighbours
+ * curve away at the screen edges. Block k sits `step` radians from block k−1.
+ */
+export const RING = {
+	radiusPerWidth: 2.3,
+	/** Arc length from one block's centre to the next. */
+	spacingPerWidth: 1.22,
+	/** Each step away from the front block darkens it by this much. */
+	dimPerStep: 0.35,
+	/** Blocks more than this many steps away are hidden. */
+	hideAfter: 2.6,
+	/** Before the intro's slide-in, the other blocks sit this many steps farther along. */
+	slideInSteps: 1.5,
+	/** The dust drifts sideways this share of the blocks' travel (parallax). */
+	dustParallax: 0.45,
 } as const;
 
 /** Gesture thresholds in CSS pixels; `wheelIdleMs` of quiet ends a wheel gesture. */
 export const DECK_INPUT = { wheelPx: 40, wheelIdleMs: 180, swipePx: 40, knobDragPx: 70 } as const;
 
-/** The knob beside the deck, like a watch crown. Spins are in radians. */
+/** The dial above the front block, stem pointing down. Spins are in radians. */
 export const KNOB = {
-	gap: 0.22,
-	radius: { landscape: 0.22, portrait: 0.17 },
+	/** Gap between the block's top edge and the dial. */
+	gap: 0.24,
+	radius: { landscape: 0.24, portrait: 0.19 },
 	length: 0.14,
 	perBlock: 2.4,
 	perWheelPx: 0.0015,

@@ -11,6 +11,7 @@ import {
 	RepeatWrapping,
 	Vector3,
 } from "three";
+import { BLOCK_EULER_ORDER } from "./blockPose";
 import {
 	BLOCK_SIZES,
 	DECK_INPUT,
@@ -44,16 +45,19 @@ function knurlTexture() {
 }
 
 const accentColor = new Color(LIME).multiplyScalar(1.8);
-const restRotation = new Euler(REST_ROTATION_X, REST_ROTATION_Y, 0);
+const restRotation = new Euler(REST_ROTATION_X, REST_ROTATION_Y, 0, BLOCK_EULER_ORDER);
+/** Short stem from the dial down toward the block; it stops short of the block's top edge. */
+const STEM = { radius: 0.045, clearance: 0.08 };
 
 function setCursor(cursor: string) {
 	document.body.style.cursor = cursor;
 }
 
 /**
- * One knob beside the deck, like a watch crown. It belongs to no block, so it
- * stays still while blocks flip; it turns with deck progress and with raw
- * wheel input. Dragging it up moves forward, down moves back.
+ * One dial centred above the front block, stem pointing down. It belongs to
+ * no block, so it stays put while the ring turns beneath it; it turns with
+ * the ring (its front edge moves the same way as the blocks) and with raw
+ * wheel input. Dragging it left moves forward, right moves back.
  */
 export default function Knob() {
 	const mode = useBlockMode();
@@ -67,14 +71,15 @@ export default function Knob() {
 
 	const radius = KNOB.radius[mode];
 	const size = BLOCK_SIZES[mode];
-	// Beside the block's right edge, in the block's rest pose.
+	// Above the block's top edge, in the block's rest pose.
 	const position = useMemo(
 		() =>
-			new Vector3(size.w / 2 + KNOB.gap + KNOB.length / 2, 0, 0)
+			new Vector3(0, size.h / 2 + KNOB.gap + KNOB.length / 2, 0)
 				.applyEuler(restRotation)
 				.toArray(),
-		[size.w],
+		[size.h],
 	);
+	const stemLength = KNOB.gap - STEM.clearance;
 
 	// It first shows mid-intro; compile its shaders now so that moment doesn't stutter.
 	useEffect(() => {
@@ -93,7 +98,7 @@ export default function Knob() {
 			k.scale.setScalar(Math.max(0.001, intro.deckIn));
 		}
 		if (spinner.current) {
-			spinner.current.rotation.x =
+			spinner.current.rotation.y =
 				-deck.current * KNOB.perBlock - deck.spin - (1 - intro.deckIn) * KNOB.introSpin;
 		}
 		if (accent.current) accent.current.opacity = intro.ui;
@@ -106,13 +111,14 @@ export default function Knob() {
 		event.stopPropagation();
 		markKnobGesture();
 		setCursor("grabbing");
-		let lastY = event.nativeEvent.clientY;
+		let lastX = event.nativeEvent.clientX;
 		let travel = 0;
 		const onMove = (e: PointerEvent) => {
-			const dy = e.clientY - lastY;
-			lastY = e.clientY;
-			deck.spin += dy * KNOB.perDragPx;
-			travel += dy;
+			const dx = e.clientX - lastX;
+			lastX = e.clientX;
+			// The dial's front edge follows the pointer.
+			deck.spin -= dx * KNOB.perDragPx;
+			travel += dx;
 			if (Math.abs(travel) > DECK_INPUT.knobDragPx && !isDeckBusy()) {
 				step(travel < 0 ? 1 : -1);
 				travel = 0;
@@ -133,7 +139,6 @@ export default function Knob() {
 		<group ref={knob} position={position} rotation={restRotation} visible={false}>
 			<group ref={spinner}>
 				<mesh
-					rotation={[0, 0, Math.PI / 2]}
 					onPointerDown={onPointerDown}
 					onPointerOver={() => ready() && document.body.style.cursor !== "grabbing" && setCursor("grab")}
 					onPointerOut={() => document.body.style.cursor === "grab" && setCursor("")}>
@@ -147,13 +152,13 @@ export default function Knob() {
 						bumpScale={2}
 					/>
 				</mesh>
-				<mesh rotation={[0, 0, Math.PI / 2]}>
+				<mesh>
 					<cylinderGeometry args={[radius + 0.006, radius + 0.006, 0.024, 64]} />
 					<meshBasicMaterial ref={accent} color={accentColor} transparent opacity={0} />
 				</mesh>
 			</group>
-			<mesh rotation={[0, 0, Math.PI / 2]} position={[-(KNOB.length / 2 + 0.08), 0, 0]}>
-				<cylinderGeometry args={[0.045, 0.045, 0.16, 24]} />
+			<mesh position={[0, -(KNOB.length + stemLength) / 2, 0]}>
+				<cylinderGeometry args={[STEM.radius, STEM.radius, stemLength, 24]} />
 				<meshStandardMaterial color="#3a3f48" metalness={0.8} roughness={0.35} />
 			</mesh>
 		</group>

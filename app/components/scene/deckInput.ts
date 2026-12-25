@@ -39,11 +39,15 @@ function deckMayUse(event: Event) {
 	return false;
 }
 
-/** Wheel delta in pixels, whatever unit the browser reports it in. */
+/**
+ * Wheel delta in pixels, whatever unit the browser reports it in. Scrolling
+ * down or swiping a trackpad left (content moving right) both count as forward.
+ */
 function wheelPixels(event: WheelEvent) {
-	if (event.deltaMode === WheelEvent.DOM_DELTA_LINE) return event.deltaY * 16;
-	if (event.deltaMode === WheelEvent.DOM_DELTA_PAGE) return event.deltaY * window.innerHeight;
-	return event.deltaY;
+	const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
+	if (event.deltaMode === WheelEvent.DOM_DELTA_LINE) return delta * 16;
+	if (event.deltaMode === WheelEvent.DOM_DELTA_PAGE) return delta * window.innerHeight;
+	return delta;
 }
 
 const isInteractive = (target: EventTarget | null) =>
@@ -80,26 +84,29 @@ export function useDeckInput() {
 			}
 		};
 
-		// Touch: a swipe up or down. The touch that skipped the intro, or
-		// that dragged the knob, doesn't count.
-		let touchStartY: number | null = null;
+		// Touch: a swipe left or up goes forward, right or down goes back,
+		// whichever direction the swipe mostly went. The touch that skipped
+		// the intro, or that dragged the knob, doesn't count.
+		let touchStart: { x: number; y: number } | null = null;
 		const onPointerDownCapture = () => {
 			knobGesture = false;
 		};
 		const onTouchStart = (event: TouchEvent) => {
 			// On touch screens pointerdown comes first and may already have skipped.
 			const sameSkipPress = performance.now() - skippedAt < 500;
-			touchStartY =
-				deckMayUse(event) && !sameSkipPress ? event.touches[0].clientY : null;
+			const touch = event.touches[0];
+			touchStart =
+				deckMayUse(event) && !sameSkipPress ? { x: touch.clientX, y: touch.clientY } : null;
 		};
 		const onTouchEnd = (event: TouchEvent) => {
-			if (touchStartY === null || knobGesture) {
-				touchStartY = null;
-				return;
-			}
-			const dy = event.changedTouches[0].clientY - touchStartY;
-			touchStartY = null;
-			if (Math.abs(dy) > DECK_INPUT.swipePx) step(dy < 0 ? 1 : -1);
+			const start = touchStart;
+			touchStart = null;
+			if (start === null || knobGesture) return;
+			const touch = event.changedTouches[0];
+			const dx = touch.clientX - start.x;
+			const dy = touch.clientY - start.y;
+			const delta = Math.abs(dx) > Math.abs(dy) ? dx : dy;
+			if (Math.abs(delta) > DECK_INPUT.swipePx) step(delta < 0 ? 1 : -1);
 		};
 		// Pointer and mouse presses only skip; the knob and dots handle their own.
 		const onPointerDown = (event: PointerEvent) => {
@@ -116,11 +123,13 @@ export function useDeckInput() {
 					event.preventDefault();
 					step(1);
 					break;
+				case "ArrowRight":
 				case "ArrowDown":
 				case "PageDown":
 					event.preventDefault();
 					step(1);
 					break;
+				case "ArrowLeft":
 				case "ArrowUp":
 				case "PageUp":
 					event.preventDefault();
