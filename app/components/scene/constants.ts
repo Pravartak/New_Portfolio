@@ -25,7 +25,7 @@ export const BLOCK_SIZES: Record<BlockMode, BlockSize> = {
 		nameY: 0.08, nameW: 0.84, impact: [0.42, 0.1],
 	},
 	portrait: {
-		w: 2.3, h: 3.3, d: 0.5, r: 0.26, fitW: 0.74, fitH: 0.6,
+		w: 2.3, h: 3.8, d: 0.5, r: 0.26, fitW: 0.74, fitH: 0.6,
 		nameY: 0.27, nameW: 0.82, impact: [0.28, 0.3],
 	},
 };

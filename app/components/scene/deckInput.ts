@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { sections } from "@/app/content/site";
 import { DECK_INPUT, KNOB } from "./constants";
 import { goTo, isDeckBusy, sectionFromHash, step } from "./deckControl";
+import { requestGoTo } from "./deckRequest";
 import { deck } from "./deckState";
 import { skipIntro } from "./intro";
 import { useIntroStore } from "./introState";
@@ -149,7 +150,8 @@ export function useDeckInput() {
 		// A hash link, an edited URL or back/forward between hash entries.
 		const onHashChange = () => {
 			const index = sectionFromHash();
-			if (index >= 0) goTo(index);
+			// requestGoTo also covers a hash change while the intro is still playing.
+			if (index >= 0) requestGoTo(index);
 		};
 
 		window.addEventListener("wheel", onWheel, { passive: false });

@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useDeckInput } from "./scene/deckInput";
+import HiddenSections from "./ui/HiddenSections";
 import ScrollHint from "./ui/ScrollHint";
 import SideDots from "./ui/SideDots";
 import SkipButton from "./ui/SkipButton";
@@ -16,9 +17,9 @@ export default function Portfolio() {
 	return (
 		// touch-none: swipes move the deck instead of scrolling or zooming the page.
 		<div className="fixed inset-0 touch-none overflow-hidden bg-[#040506]">
-			{/* The engraved name is a texture, so screen readers get it here,
-			    readable before the intro ends. */}
-			<h1 className="sr-only">Pravartak Ambhore</h1>
+			{/* The engraved name and the faces are 3D, so screen readers,
+			    search engines and the keyboard get them here as HTML. */}
+			<HiddenSections />
 			<Scene />
 			<p
 				aria-hidden

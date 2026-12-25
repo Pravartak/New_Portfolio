@@ -1,11 +1,12 @@
 "use client";
 
 import { useFrame } from "@react-three/fiber";
-import { useRef } from "react";
+import { Suspense, useRef } from "react";
 import { Color, type BufferGeometry, type Group, type MeshPhysicalMaterial } from "three";
 import { BLOCK_EULER_ORDER, blockPose, createPose } from "./blockPose";
 import { BLOCK_MATERIAL, BLOCK_SIZES, ENV_INTENSITY_START } from "./constants";
 import Drop from "./Drop";
+import Face from "./face/Face";
 import { live, useIntroStore } from "./introState";
 import NameEngraving from "./NameEngraving";
 import Ripples from "./Ripples";
@@ -60,6 +61,10 @@ export default function Block({ index, geometry }: BlockProps) {
 					/>
 				</mesh>
 				{isHero && <NameEngraving />}
+				{/* The face's fonts load in the background; the block shows without them. */}
+				<Suspense fallback={null}>
+					<Face index={index} pose={pose} />
+				</Suspense>
 				{playing && <Ripples />}
 			</group>
 			{playing && (
