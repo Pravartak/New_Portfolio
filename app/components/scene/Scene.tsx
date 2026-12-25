@@ -2,17 +2,22 @@
 
 import { Canvas } from "@react-three/fiber";
 import dynamic from "next/dynamic";
+import Backdrop from "./Backdrop";
 import Block from "./Block";
 import CameraRig from "./CameraRig";
+import Dust from "./Dust";
 import Effects from "./Effects";
+import Floor from "./Floor";
+import IntroDirector from "./IntroDirector";
+import Lights from "./Lights";
 import StudioEnvironment from "./StudioEnvironment";
-import { BACKGROUND, CAMERA_FOV, KEY_LIGHT, RIM_LIGHT } from "./constants";
+import { BACKGROUND, CAMERA_FOV } from "./constants";
 
-// Tuning sliders in development only. NODE_ENV is replaced at build time, so
+// Intro scrubber in development only. NODE_ENV is replaced at build time, so
 // the production build drops this branch and never bundles leva.
-const NameTuner =
+const IntroTuner =
 	process.env.NODE_ENV === "development"
-		? dynamic(() => import("./NameTuner"), { ssr: false })
+		? dynamic(() => import("./IntroTuner"), { ssr: false })
 		: () => null;
 
 /**
@@ -24,25 +29,21 @@ const NameTuner =
 export default function Scene() {
 	return (
 		<>
-			<NameTuner />
+			<IntroTuner />
 			<Canvas
 				flat
 				dpr={[1, 2]}
 				camera={{ fov: CAMERA_FOV, near: 0.1, far: 100, position: [0, 0, 10] }}
 				gl={{ antialias: false, powerPreference: "high-performance" }}>
 				<color attach="background" args={[BACKGROUND]} />
+				<IntroDirector />
 				<CameraRig />
 				<StudioEnvironment />
+				<Lights />
 
-				<directionalLight
-					position={RIM_LIGHT.position}
-					intensity={RIM_LIGHT.intensity}
-				/>
-				<directionalLight
-					position={KEY_LIGHT.position}
-					intensity={KEY_LIGHT.intensityLit}
-				/>
-
+				<Backdrop />
+				<Floor />
+				<Dust />
 				<Block />
 				<Effects />
 			</Canvas>

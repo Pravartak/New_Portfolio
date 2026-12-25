@@ -5,12 +5,12 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Color, type PointLight, type ShaderMaterial, Vector2 } from "three";
 import {
 	BLOCK_SIZES,
-	ENV_INTENSITY_LIT,
+	ENV_INTENSITY_START,
 	GLOW_LIGHT,
 	LIME,
 	NAME_LINES,
 } from "./constants";
-import { nameState } from "./nameState";
+import { intro, live, useIntroStore } from "./introState";
 import { nameTexture } from "./nameTexture";
 import { useBlockMode } from "./useBlockMode";
 
@@ -62,8 +62,9 @@ const FONT_TIMEOUT_MS = 2500;
 
 /**
  * The name engraved into the block's front face, as a child of the block.
- * Reads fill and glow from nameState every frame, and drives the lime glow
- * light from the same glow value.
+ * Reads fill, glow and reflection strength from the intro state every frame,
+ * and drives the lime glow light from the same glow value. Marks the intro
+ * store `nameReady` once the texture is drawn, which starts the intro.
  */
 export default function NameEngraving() {
 	const mode = useBlockMode();
@@ -94,6 +95,7 @@ export default function NameEngraving() {
 				if (cancelled) return;
 				made = nameTexture(NAME_LINES[mode], mode, family, anisotropy);
 				setName(made);
+				useIntroStore.setState({ nameReady: true });
 			});
 
 		return () => {
@@ -110,7 +112,7 @@ export default function NameEngraving() {
 			map: { value: name?.texture ?? null },
 			uFill: { value: 0 },
 			uGlow: { value: 0 },
-			uEnv: { value: ENV_INTENSITY_LIT },
+			uEnv: { value: ENV_INTENSITY_START },
 			uTime: { value: 0 },
 			uSize: { value: new Vector2(planeWidth, planeHeight) },
 			uOffset: { value: new Vector2(0, size.nameY) },
@@ -124,12 +126,13 @@ export default function NameEngraving() {
 	useFrame(({ clock }) => {
 		if (material.current) {
 			const u = material.current.uniforms;
-			u.uFill.value = nameState.fill;
-			u.uGlow.value = nameState.glow;
+			u.uFill.value = intro.fill;
+			u.uGlow.value = live.glow;
+			u.uEnv.value = live.env;
 			u.uTime.value = clock.elapsedTime;
 		}
 		if (glowLight.current) {
-			glowLight.current.intensity = nameState.glow * GLOW_LIGHT.perGlow;
+			glowLight.current.intensity = live.glow * GLOW_LIGHT.perGlow;
 		}
 	});
 

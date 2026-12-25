@@ -87,3 +87,46 @@ export const NAME_FILL_FULL = 2.6;
 export const NAME_GLOW_FULL = 1.6;
 /** Lime point light in front of the name: its intensity is glow × this. */
 export const GLOW_LIGHT = { perGlow: 3, distance: 7, decay: 2 } as const;
+
+// Intro (plan "Intro"; where the plan and mockup differ, these are the mockup's).
+
+/** While it rises, the block is tilted back so its face points up. */
+export const INTRO_ROTATION_X = -0.62;
+/** The block rises from this far below the centre. */
+export const INTRO_RISE_FROM_Y = -4.6;
+/** The camera starts this much farther away and eases in. */
+export const INTRO_CAMERA_PULLBACK = 1.14;
+
+/** The glassy drop: falls from `height` above the impact point, stretching as it goes. */
+export const DROP = { radius: 0.17, height: 5.5, lift: 0.12, stretch: 0.7, squeeze: 0.15 } as const;
+export const DROP_MATERIAL = {
+	color: LIME,
+	transmission: 1,
+	thickness: 0.35,
+	roughness: 0.03,
+	ior: 1.33,
+	metalness: 0,
+	attenuationColor: LIME,
+	attenuationDistance: 0.6,
+	emissive: LIME,
+	emissiveIntensity: 0.45,
+	clearcoat: 1,
+	envMapIntensity: 1.6,
+} as const;
+
+/** Splash particles at impact; phones get fewer. `size` is in scene units. */
+export const SPLASH = { countDesktop: 250, countPhone: 120, size: 0.045 } as const;
+/** Screens narrower than this (CSS px) count as phones for particle counts. */
+export const PHONE_MAX_WIDTH = 700;
+
+/** Two ripple rings on the face, `gap` seconds apart. */
+export const RIPPLE = { gap: 0.18, scaleFrom: 0.05, scaleBy: 1.5, opacity: [0.7, 0.4] } as const;
+
+/** After the intro the glow breathes ±7% and the block follows the mouse. */
+export const GLOW_PULSE = { amount: 0.07, speed: 1.7 } as const;
+export const PARALLAX = { x: 0.04, y: 0.06, damping: 3.1 } as const;
+
+/** Grid floor sits this far below the block's bottom edge. */
+export const FLOOR_BELOW = 0.95;
+/** Drifting dust particles; phones get fewer. */
+export const DUST = { countDesktop: 520, countPhone: 260 } as const;
