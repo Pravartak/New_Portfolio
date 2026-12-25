@@ -1,7 +1,7 @@
 "use client";
 
 import { useFrame } from "@react-three/fiber";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { MathUtils } from "three";
 import {
 	BLOOM,
@@ -23,6 +23,22 @@ import { intro, live, useIntroStore } from "./introState";
  */
 export default function IntroDirector() {
 	const nameReady = useIntroStore((state) => state.nameReady);
+	// Only a mouse tilts the blocks. A touch leaves r3f's pointer wherever the
+	// finger lifted (usually an edge after a swipe), which would keep the block
+	// turned, so touch and pen input ease the tilt back to straight.
+	const mouseActive = useRef(false);
+
+	useEffect(() => {
+		const onPointer = (event: PointerEvent) => {
+			mouseActive.current = event.pointerType === "mouse";
+		};
+		window.addEventListener("pointermove", onPointer, { passive: true });
+		window.addEventListener("pointerdown", onPointer, { passive: true });
+		return () => {
+			window.removeEventListener("pointermove", onPointer);
+			window.removeEventListener("pointerdown", onPointer);
+		};
+	}, []);
 
 	useEffect(() => {
 		// A URL with a block's hash opens that block with no intro, as does
@@ -63,8 +79,9 @@ export default function IntroDirector() {
 
 		// r3f's pointer has y up; the mockup's parallax uses y down.
 		const ease = 1 - Math.exp(-PARALLAX.damping * delta);
-		const targetX = still ? 0 : pointer.x;
-		const targetY = still ? 0 : -pointer.y;
+		const follow = !still && mouseActive.current;
+		const targetX = follow ? pointer.x : 0;
+		const targetY = follow ? -pointer.y : 0;
 		live.pointerX += (targetX - live.pointerX) * ease;
 		live.pointerY += (targetY - live.pointerY) * ease;
 
