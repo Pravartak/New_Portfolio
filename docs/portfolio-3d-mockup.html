@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D Portfolio Mockup</title>
+<meta name="claude:search" content="An interactive 3D portfolio mockup. A glassy green drop falls onto a glossy rounded block, fills an engraved name that then glows like a radioactive element and lights up the scene. Every block carries its content printed on its face. Scrolling or swiping flips each block away like a deck of cards to reveal About, Experience, three project blocks and Contact, with one shared knob beside the deck, like a watch crown.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#040506;--text:#F2F3F5;--body:#C9CDD3;--muted:#9AA0AB;--subtle:#8C929D;--accent:#B8F25C;--line:#2A2F38}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--body);font:16px/1.55 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--text);text-decoration:none}a:hover{color:var(--accent)}
+button{font:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.ui{position:fixed;inset:0;pointer-events:none;z-index:2}
+.ui a,.ui button{pointer-events:auto}
+.brand{position:absolute;top:20px;left:22px;font:600 19px/1 'Space Grotesk',sans-serif;color:var(--text);opacity:var(--ui,0)}
+.brand b{color:var(--accent)}
+.dots{position:absolute;right:14px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;opacity:var(--ui,0)}
+.dot{display:flex;align-items:center;justify-content:flex-end;gap:10px;min-height:40px;padding:0 6px;background:none;border:0;cursor:pointer;color:var(--muted);font-size:13px}
+.dot i{display:block;width:9px;height:9px;border-radius:50%;border:1px solid #5A606B;transition:background .3s,box-shadow .3s,border-color .3s}
+.dot span{opacity:0;transition:opacity .2s}
+.dot:hover span,.dot:focus-visible span,.dot[aria-current=true] span{opacity:1}
+.dot[aria-current=true]{color:var(--text)}
+.dot[aria-current=true] i{background:var(--accent);border-color:var(--accent);box-shadow:0 0 12px rgba(184,242,92,.75)}
+.hint{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;font-size:13px;color:var(--subtle);opacity:var(--hint,0);transition:opacity .4s}
+.mouse{width:17px;height:26px;border:1.5px solid #5A606B;border-radius:9px;position:relative}
+.mouse::after{content:"";position:absolute;left:50%;top:5px;width:2px;height:6px;margin-left:-1px;border-radius:2px;background:var(--accent);animation:roll 1.6s infinite}
+@keyframes roll{0%{transform:translateY(0);opacity:1}70%{transform:translateY(7px);opacity:0}100%{opacity:0}}
+.ghost{position:absolute;right:16px;bottom:14px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid #2E333C;background:rgba(16,19,24,.72);backdrop-filter:blur(6px);color:var(--body);font-size:13px;cursor:pointer}
+.ghost:hover{border-color:var(--accent);color:var(--accent)}
+.note{position:absolute;left:22px;bottom:20px;font-size:12px;color:#6E747F;opacity:var(--ui,0)}
+#nogl{position:fixed;inset:0;display:grid;place-items:center;padding:24px;text-align:center;z-index:5;background:var(--bg)}
+#nogl[hidden]{display:none}
+@media (max-width:600px){.hint span,.note,.dot span{display:none}.dots{top:auto;bottom:58px;right:auto;left:50%;transform:translateX(-50%);flex-direction:row}}
+</style>
+<canvas id="gl" aria-hidden="true"></canvas>
+<div id="nogl" hidden><p>This mockup needs WebGL. Try a recent version of Chrome, Edge, Firefox or Safari.</p></div>
+
+<style>
+#face{position:fixed;left:0;top:0;width:10px;height:10px;z-index:1;pointer-events:none;container-type:size;transform-origin:50% 50%;opacity:0;will-change:transform}
+.fc{position:absolute;inset:0;padding:6.5% 7.5%;display:none;flex-direction:column;color:var(--body)}
+.fc.on{display:flex}
+.fc a,.fc button{pointer-events:auto}
+.lab{font-size:clamp(12px,1.45cqw,14px);color:var(--muted);display:flex;gap:.7em;align-items:center}
+.lab b{color:var(--accent);font-weight:600}
+.h{font:600 clamp(22px,4.4cqw,46px)/1.05 'Space Grotesk',sans-serif;letter-spacing:-.02em;color:var(--text);margin:.55em 0 .5em}
+.p{font-size:clamp(12.5px,1.75cqw,17px);line-height:1.6;margin:0 0 .75em;max-width:64ch}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pill{font-size:clamp(11px,1.25cqw,13px);padding:.3em .8em;border-radius:999px;background:rgba(184,242,92,.1);border:1px solid rgba(184,242,92,.25);color:var(--accent)}
+/* hero face */
+.badge{position:absolute;top:8%;left:50%;transform:translateX(-50%);display:inline-flex;align-items:center;gap:.6em;padding:.45em 1em;border-radius:999px;border:1px solid rgba(184,242,92,.3);background:rgba(184,242,92,.08);color:var(--accent);font-size:clamp(11px,1.4cqw,14px);white-space:nowrap}
+.badge i{width:.55em;height:.55em;border-radius:50%;background:var(--accent);animation:pulse 2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(184,242,92,.6)}70%{box-shadow:0 0 0 .7em rgba(184,242,92,0)}100%{box-shadow:0 0 0 0 rgba(184,242,92,0)}}
+.hb{position:absolute;left:7%;right:7%;top:67%;text-align:center}
+.role{font:500 clamp(15px,2.5cqw,26px)/1.25 'Space Grotesk',sans-serif;color:var(--text);margin:0 0 .4em}
+.role b{color:var(--accent);font-weight:500}
+.tag{font-size:clamp(12.5px,1.75cqw,17px);color:var(--muted);margin:0}
+/* experience */
+.rows{display:flex;flex-direction:column;gap:2.2cqh;margin-top:.4em}
+.row{display:grid;grid-template-columns:22% minmax(0,1fr);gap:4%;padding-top:2.2cqh;border-top:1px solid var(--line)}
+.when{font-size:clamp(11.5px,1.35cqw,14px);color:var(--subtle);padding-top:.25em}
+.rt{font:600 clamp(15px,2.1cqw,21px)/1.25 'Space Grotesk',sans-serif;color:var(--text);margin:0 0 .3em}
+.rd{font-size:clamp(12.5px,1.6cqw,16px);margin:0 0 .6em;color:var(--muted)}
+/* projects */
+.proj{display:grid;grid-template-columns:44% minmax(0,1fr);gap:5%;margin-top:.6em;flex:1;min-height:0}
+.shot{border-radius:12px;background-color:#171b22;background-image:radial-gradient(#2a303a 1px,transparent 1px);background-size:12px 12px;border:1px solid var(--line);display:grid;place-items:center;color:var(--subtle);font-size:13px;aspect-ratio:16/10;align-self:start}
+.pt{display:flex;justify-content:space-between;align-items:baseline;gap:1em}
+.pt h3{font:600 clamp(18px,2.9cqw,30px)/1.1 'Space Grotesk',sans-serif;color:var(--text);margin:0}
+.yr{font-size:13px;color:var(--subtle)}
+.links{display:flex;gap:1.4em;margin-top:.9em;font-size:clamp(12.5px,1.6cqw,16px)}
+.links a{color:var(--accent);padding:.3em 0}
+/* contact */
+.big{font:600 clamp(22px,6.4cqw,70px)/1 'Space Grotesk',sans-serif;letter-spacing:-.03em;color:var(--text);margin:.35em 0 .3em}
+.big b{color:var(--accent)}
+.mail{align-self:flex-start;display:inline-flex;align-items:center;min-height:44px;padding:0 1.4em;border-radius:999px;background:var(--accent);color:#0E1013!important;font-weight:600;font-size:clamp(13px,1.6cqw,16px);margin:.4em 0 1em}
+.soc{display:flex;flex-wrap:wrap;gap:1.4em;font-size:clamp(13px,1.6cqw,16px)}
+.soc a{padding:.4em 0}
+.sample{margin-top:auto;font-size:12px;color:#6E747F}
+@container (max-width:520px){
+ .row{grid-template-columns:minmax(0,1fr);gap:.2em}
+ .proj{grid-template-columns:minmax(0,1fr);gap:1em}
+ .hb{top:63%}
+}
+</style>
+<div id="face">
+ <section class="fc" data-i="0" aria-label="Home">
+  <span class="badge"><i></i>Available for work</span>
+  <h1 class="sr-only">Pravartak Ambhore</h1>
+  <div class="hb">
+   <p class="role">Web Developer <b>·</b> APT Solution</p>
+   <p class="tag">I turn ideas into things people can actually use.</p>
+  </div>
+ </section>
+ <section class="fc" data-i="1" aria-labelledby="h-about">
+  <div class="lab"><b>01</b>About</div>
+  <h2 class="h" id="h-about">Ideas, made real.</h2>
+  <p class="p">I'm Pravartak, a developer who loves turning ideas into something real. It started with curiosity about how websites actually work, and became a habit of building, breaking and learning.</p>
+  <p class="p">Right now I'm building IdeaMatcher, a platform that helps developers find teammates and collaborate on projects.</p>
+ </section>
+ <section class="fc" data-i="2" aria-labelledby="h-exp">
+  <div class="lab"><b>02</b>Experience</div>
+  <h2 class="h" id="h-exp">Where I've built.</h2>
+  <div class="rows">
+   <div class="row"><span class="when">Aug 2026 – now</span><div><p class="rt">Web Developer · APT Solution</p><p class="rd">Building and shipping web features for client products.</p><div class="pills"><span class="pill">Next.js</span><span class="pill">TypeScript</span></div></div></div>
+   <div class="row"><span class="when">2025 – now</span><div><p class="rt">Freelance developer</p><p class="rd">Storefronts and custom sites for small businesses.</p><div class="pills"><span class="pill">Shopify</span><span class="pill">React</span></div></div></div>
+  </div>
+  <p class="sample">Sample details, to be replaced with real ones</p>
+ </section>
+ <section class="fc" data-i="3" aria-labelledby="h-proj0">
+  <div class="lab"><b>03</b>Projects</div>
+  <h2 class="sr-only" id="h-proj0">IdeaMatcher</h2>
+  <div class="links"><a href="#projects">Live site ↗</a><a href="#projects">GitHub ↗</a></div>
+ </section>
+ <section class="fc" data-i="4" aria-labelledby="h-proj1">
+  <div class="lab"><b>03</b>Projects</div>
+  <h2 class="sr-only" id="h-proj1">URJA Fest website</h2>
+  <div class="links"><a href="#project-2">Live site ↗</a><a href="#project-2">GitHub ↗</a></div>
+ </section>
+ <section class="fc" data-i="5" aria-labelledby="h-proj2">
+  <div class="lab"><b>03</b>Projects</div>
+  <h2 class="sr-only" id="h-proj2">Haliemas Flowers</h2>
+  <div class="links"><a href="#project-3">Visit store ↗</a></div>
+ </section>
+ <section class="fc" data-i="6" aria-labelledby="h-contact">
+  <div class="lab"><b>04</b>Contact</div>
+  <h2 class="big" id="h-contact">Let's build something<b>.</b></h2>
+  <p class="p">Open to freelance projects, internships and full-time roles.</p>
+  <a class="mail" href="#contact">you@example.com →</a>
+  <div class="soc"><a href="#contact">GitHub ↗</a><a href="#contact">LinkedIn ↗</a><a href="#contact">X ↗</a><a href="#contact">Résumé ↗</a></div>
+ </section>
+</div>
+
+<div class="ui">
+ <div class="brand">PA<b>.</b></div>
+ <nav class="dots" id="dots" aria-label="Sections"></nav>
+ <div class="hint" id="hint"><div class="mouse"></div><span>Scroll, swipe or turn the knob</span></div>
+ <p class="note">Mockup · sample content</p>
+ <button class="ghost" id="skip" type="button">Skip intro</button>
+</div>
+
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+{
+const $ = (s) => document.querySelector(s);
+const clamp01 = (x) => Math.min(1, Math.max(0, x));
+const lerp = (a, b, t) => a + (b - a) * t;
+const eOut = (t) => 1 - Math.pow(1 - t, 3);
+const eInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+const smooth = (a, b, x) => { const t = clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+
+const LIME = new THREE.Color('#B8F25C');
+let reduce = false;
+try { reduce = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+
+const MODES = {
+  landscape: { w: 3.6, h: 2.2, d: 0.56, r: 0.28, fitW: 0.8, fitH: 0.64, impact: [0.42, 0.1], nameY: 0.08, nameW: 0.84 },
+  portrait: { w: 2.3, h: 3.3, d: 0.5, r: 0.26, fitW: 0.74, fitH: 0.6, impact: [0.28, 0.3], nameY: 0.27, nameW: 0.82 },
+};
+const REST_X = -0.06, REST_Y = -0.14, INTRO_X = -0.62;
+const IDS = ['', 'about', 'experience', 'projects', 'project-2', 'project-3', 'contact'];
+const LABELS = ['Home', 'About', 'Experience', 'IdeaMatcher', 'URJA Fest', 'Haliemas Flowers', 'Contact'];
+const PROJECTS = [
+  { title: 'IdeaMatcher', year: '2026', kind: 0, accent: '#B8F25C', desc: 'A platform that helps developers find teammates, collaborate on projects and connect with people who share their interests.', tags: ['Next.js', 'TypeScript', 'Postgres'], links: ['Live site ↗', 'GitHub ↗'] },
+  { title: 'URJA Fest website', year: '2026', kind: 1, accent: '#B8F25C', desc: 'The website for URJA, our college fest: events, schedules and registrations in one place.', tags: ['Next.js', 'Tailwind', 'Vercel'], links: ['Live site ↗', 'GitHub ↗'] },
+  { title: 'Haliemas Flowers', year: '2026', kind: 2, accent: '#B8F25C', desc: 'A Shopify storefront for a flower shop, with a custom theme and a smoother path from browsing to checkout.', tags: ['Shopify', 'Liquid', 'JavaScript'], links: ['Visit store ↗'] },
+];
+const N = IDS.length;
+const END = 4.7;
+
+// ---------- renderer ----------
+const canvas = $('#gl');
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+} catch (e) { $('#nogl').hidden = false; throw e; }
+const DPR = Math.min(window.devicePixelRatio || 1, 2);
+renderer.setPixelRatio(DPR);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x030405);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.12).texture;
+
+const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
+
+const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }));
+composer.setPixelRatio(DPR);
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.2, 0.85, 1.05);
+composer.addPass(bloom);
+composer.addPass(new OutputPass());
+
+// ---------- backdrop with lime haze ----------
+const backMat = new THREE.ShaderMaterial({
+  uniforms: { uFlood: { value: 0 }, uColor: { value: LIME.clone() }, uAspect: { value: 1 } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: `varying vec2 vUv; uniform float uFlood; uniform vec3 uColor; uniform float uAspect;
+    void main(){
+      vec2 p = (vUv - 0.5) * vec2(uAspect, 1.0);
+      float r = length(p);
+      vec3 base = vec3(0.004, 0.005, 0.006);
+      vec3 haze = uColor * 0.05 * pow(smoothstep(0.9, 0.0, r), 1.7) * uFlood;
+      gl_FragColor = vec4(base + haze, 1.0);
+    }`,
+  depthWrite: false,
+});
+const back = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), backMat);
+back.position.z = -14;
+scene.add(back);
+
+
+// ---------- background: grid floor that catches the glow, and drifting dust ----------
+const floorMat = new THREE.ShaderMaterial({
+  uniforms: { uFlood: { value: 0 }, uGlow: { value: 0 }, uLime: { value: LIME.clone() } },
+  vertexShader: 'varying vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
+  fragmentShader: `varying vec3 vW; uniform float uFlood, uGlow; uniform vec3 uLime;
+    void main(){
+      vec2 q = vW.xz / 0.7;
+      vec2 g = abs(fract(q - 0.5) - 0.5) / fwidth(q);
+      float line = 1.0 - min(min(g.x, g.y), 1.0);
+      float fade = smoothstep(15.0, 1.5, length(vW.xz - vec2(0.0, -2.0)));
+      float pool = smoothstep(3.2, 0.0, length((vW.xz - vec2(0.0, 0.2)) * vec2(0.8, 1.3)));
+      vec3 col = uLime * line * 0.045 * fade * (0.2 + 0.8 * uFlood) + uLime * pool * pool * 0.1 * uGlow * (0.6 + line * 0.8);
+      gl_FragColor = vec4(col, 1.0);
+    }`,
+  transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+});
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), floorMat);
+floor.rotation.x = -Math.PI / 2;
+scene.add(floor);
+
+const dustMat = new THREE.ShaderMaterial({
+  uniforms: { uTime: { value: 0 }, uFlood: { value: 0 }, uScale: { value: 800 }, uLime: { value: LIME.clone() } },
+  vertexShader: `attribute vec3 aSeed; uniform float uTime, uFlood, uScale; varying float vA; varying float vMix;
+    void main(){
+      vec3 p = position;
+      p.y = mod(p.y + 4.0 + uTime * (0.05 + aSeed.x * 0.1), 9.5) - 4.0;
+      p.x += sin(uTime * 0.25 + aSeed.y * 6.283) * 0.35;
+      vec4 mv = modelViewMatrix * vec4(p, 1.0);
+      gl_Position = projectionMatrix * mv;
+      gl_PointSize = (0.018 + aSeed.z * 0.05) * uScale / -mv.z;
+      float tw = sin(uTime * (0.8 + aSeed.x * 1.8) + aSeed.y * 40.0);
+      vA = (0.3 + 0.7 * tw * tw) * (0.18 + 0.82 * uFlood) * 0.55;
+      vMix = aSeed.y;
+    }`,
+  fragmentShader: `uniform vec3 uLime; varying float vA; varying float vMix;
+    void main(){
+      float d = length(gl_PointCoord - 0.5);
+      float a = smoothstep(0.5, 0.0, d) * vA;
+      if (a < 0.004) discard;
+      gl_FragColor = vec4(mix(vec3(0.85), uLime, step(0.35, vMix)), a);
+    }`,
+  transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+});
+const dust = (() => {
+  const n = innerWidth < 700 ? 260 : 520, pos = new Float32Array(n * 3), seed = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) {
+    pos.set([(Math.random() - 0.5) * 20, Math.random() * 9.5 - 4, -13 + Math.random() * 12.2], i * 3);
+    seed.set([Math.random(), Math.random(), Math.random()], i * 3);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('aSeed', new THREE.BufferAttribute(seed, 3));
+  const pts = new THREE.Points(g, dustMat); pts.frustumCulled = false; scene.add(pts); return pts;
+})();
+
+// ---------- lights ----------
+const rim = new THREE.DirectionalLight(0xffffff, 0.9); rim.position.set(-2, 4, -4); scene.add(rim);
+const key = new THREE.DirectionalLight(0xffffff, 0); key.position.set(3, 3, 6); scene.add(key);
+
+// ---------- shared textures / materials ----------
+function stripeTexture() {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 8;
+  const x = c.getContext('2d');
+  for (let i = 0; i < 32; i++) { x.fillStyle = i % 2 ? '#2a2f38' : '#0c0e12'; x.fillRect(i * 8, 0, 8, 8); }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 1);
+  return t;
+}
+const stripes = stripeTexture();
+const wheelMat = new THREE.MeshStandardMaterial({ color: 0x9aa0ab, metalness: 0.75, roughness: 0.3, map: stripes, bumpMap: stripes, bumpScale: 2 });
+const accentMat = new THREE.MeshBasicMaterial({ color: LIME.clone().multiplyScalar(1.8), transparent: true, opacity: 0 });
+const baseColor = new THREE.Color('#0d1014');
+
+// ---------- blocks ----------
+const blocks = [];
+for (let k = 0; k < N; k++) {
+  const group = new THREE.Group();
+  const mat = new THREE.MeshPhysicalMaterial({ color: baseColor.clone(), metalness: 0.3, roughness: 0.26, clearcoat: 1, clearcoatRoughness: 0.18, envMapIntensity: 0.12 });
+  const body = new THREE.Mesh(new THREE.BufferGeometry(), mat);
+  group.add(body);
+  const face = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false }));
+  face.renderOrder = 1;
+  group.add(face);
+  scene.add(group);
+  blocks.push({ group, body, mat, face });
+}
+
+// ---------- one shared knob beside the deck (like a watch crown) ----------
+const knob = new THREE.Group(), spinner = new THREE.Group();
+const kMain = new THREE.Mesh(new THREE.BufferGeometry(), wheelMat);
+const kRing = new THREE.Mesh(new THREE.BufferGeometry(), accentMat);
+const kStem = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshStandardMaterial({ color: 0x3a3f48, metalness: 0.8, roughness: 0.35 }));
+spinner.add(kMain, kRing); knob.add(spinner, kStem); scene.add(knob);
+
+const hero = blocks[0].group;
+
+// engraved name
+const nameMat = new THREE.ShaderMaterial({
+  uniforms: {
+    map: { value: null }, uFill: { value: 0 }, uGlow: { value: 0 }, uEnv: { value: 0.12 }, uTime: { value: 0 },
+    uSize: { value: new THREE.Vector2(3, 0.6) }, uOffset: { value: new THREE.Vector2() }, uImpact: { value: new THREE.Vector2() },
+    uTexel: { value: new THREE.Vector2(1 / 2048, 1 / 420) }, uLime: { value: LIME.clone() },
+  },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: `varying vec2 vUv;
+    uniform sampler2D map; uniform float uFill, uGlow, uEnv, uTime;
+    uniform vec2 uSize, uOffset, uImpact, uTexel; uniform vec3 uLime;
+    void main(){
+      float a = texture2D(map, vUv).a;
+      if (a < 0.01) discard;
+      float aUp = texture2D(map, vUv + vec2(0.0, uTexel.y * 7.0)).a;
+      float aDn = texture2D(map, vUv - vec2(0.0, uTexel.y * 7.0)).a;
+      float shine = clamp(a - aDn, 0.0, 1.0);
+      float lip = clamp(a - aUp, 0.0, 1.0);
+      vec3 engraved = vec3(0.002) + shine * vec3(0.07) * (0.35 + uEnv) + lip * vec3(0.0);
+      vec2 fp = (vUv - 0.5) * uSize + uOffset;
+      vec2 dv = fp - uImpact;
+      float ang = atan(dv.y, dv.x);
+      float n = sin(ang * 7.0 + uTime * 2.0) * 0.05 + sin(fp.x * 11.0 - uTime * 3.0) * 0.03;
+      float fill = smoothstep(uFill + 0.06, uFill - 0.06, length(dv) + n);
+      float shimmer = 0.9 + 0.1 * sin(uTime * 5.0 + fp.x * 6.0 + fp.y * 4.0);
+      vec3 liquid = uLime * (0.2 + uGlow * 0.95) * shimmer;
+      gl_FragColor = vec4(mix(engraved, liquid, fill), a);
+    }`,
+  transparent: true, depthWrite: false,
+});
+const namePlane = new THREE.Mesh(new THREE.BufferGeometry(), nameMat);
+namePlane.renderOrder = 2;
+hero.add(namePlane);
+
+const glowLight = new THREE.PointLight(LIME, 0, 7, 2);
+hero.add(glowLight);
+
+// ripples
+const ringGeo = new THREE.RingGeometry(0.92, 1, 72);
+const rings = [0, 1].map(() => {
+  const m = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color: LIME.clone().multiplyScalar(1.5), transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
+  hero.add(m); return m;
+});
+
+// drop (teardrop)
+const dropGeo = (() => {
+  const R = 0.17, g = new THREE.SphereGeometry(R, 48, 32), p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const y = p.getY(i);
+    if (y > 0) { const k = y / R, s = 1 - Math.pow(k, 1.4) * 0.62; p.setX(i, p.getX(i) * s); p.setZ(i, p.getZ(i) * s); p.setY(i, y * 1.55); }
+  }
+  g.computeVertexNormals(); return g;
+})();
+const drop = new THREE.Mesh(dropGeo, new THREE.MeshPhysicalMaterial({
+  color: LIME, transmission: 1, thickness: 0.35, roughness: 0.03, ior: 1.33, metalness: 0,
+  attenuationColor: LIME, attenuationDistance: 0.6, emissive: LIME, emissiveIntensity: 0.45, clearcoat: 1, envMapIntensity: 1.6,
+}));
+drop.visible = false;
+scene.add(drop);
+
+// splash (GPU points)
+const splashMat = new THREE.ShaderMaterial({
+  uniforms: { uAge: { value: -1 }, uOrigin: { value: new THREE.Vector3() }, uSize: { value: 0.045 }, uScale: { value: 800 }, uColor: { value: LIME.clone() } },
+  vertexShader: `attribute vec3 aVel; attribute float aSeed;
+    uniform float uAge, uSize, uScale; uniform vec3 uOrigin; varying float vLife;
+    void main(){
+      float age = max(uAge - aSeed * 0.06, 0.0);
+      float life = uAge <= 0.0 ? 0.0 : 1.0 - clamp(age / 1.1, 0.0, 1.0);
+      vec3 p = uOrigin + aVel * age + vec3(0.0, -6.5, 0.0) * age * age * 0.5;
+      vec4 mv = modelViewMatrix * vec4(p, 1.0);
+      gl_Position = projectionMatrix * mv;
+      gl_PointSize = uSize * (0.5 + aSeed) * life * uScale / -mv.z;
+      vLife = life;
+    }`,
+  fragmentShader: `uniform vec3 uColor; varying float vLife;
+    void main(){
+      float d = length(gl_PointCoord - 0.5);
+      float a = smoothstep(0.5, 0.12, d) * vLife;
+      if (a < 0.01) discard;
+      gl_FragColor = vec4(uColor * 2.4, a);
+    }`,
+  transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+});
+const splash = (() => {
+  const n = innerWidth < 700 ? 120 : 250;
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
+  const vel = new Float32Array(n * 3), seed = new Float32Array(n);
+  const nrm = new THREE.Vector3(0, 0, 1).applyEuler(new THREE.Euler(INTRO_X, 0, 0));
+  const t1 = new THREE.Vector3(1, 0, 0), t2 = new THREE.Vector3().crossVectors(nrm, t1).normalize();
+  for (let i = 0; i < n; i++) {
+    const v = nrm.clone().multiplyScalar(0.8 + Math.random() * 2.2)
+      .addScaledVector(t1, (Math.random() - 0.5) * 3.4)
+      .addScaledVector(t2, (Math.random() - 0.5) * 3.4);
+    v.y += 0.6 + Math.random() * 1.4;
+    vel.set([v.x, v.y, v.z], i * 3); seed[i] = Math.random();
+  }
+  g.setAttribute('aVel', new THREE.BufferAttribute(vel, 3));
+  g.setAttribute('aSeed', new THREE.BufferAttribute(seed, 1));
+  const pts = new THREE.Points(g, splashMat); pts.frustumCulled = false; pts.visible = false;
+  scene.add(pts); return pts;
+})();
+
+// ---------- build per layout mode ----------
+let mode = null, M = MODES.landscape;
+function nameTexture(portrait) {
+  const c = document.createElement('canvas'); c.width = 2048; c.height = portrait ? 1024 : 420;
+  const x = c.getContext('2d');
+  const fam = '"Space Grotesk", system-ui, sans-serif';
+  x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  if (!portrait) {
+    let s = 300; x.font = `700 ${s}px ${fam}`;
+    s *= Math.min(1, (c.width * 0.95) / x.measureText('Pravartak Ambhore').width);
+    x.font = `700 ${s}px ${fam}`;
+    x.fillText('Pravartak Ambhore', c.width / 2, c.height / 2 + s * 0.04);
+  } else {
+    let s = 420; x.font = `700 ${s}px ${fam}`;
+    s *= Math.min(1, (c.width * 0.95) / x.measureText('Pravartak').width);
+    x.font = `700 ${s}px ${fam}`;
+    x.fillText('Pravartak', c.width / 2, c.height * 0.3);
+    x.fillText('Ambhore', c.width / 2, c.height * 0.74);
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  return { t, aspect: c.width / c.height, w: c.width, h: c.height };
+}
+function slabGeometry(w, h, d, r, e) {
+  // iPhone-style slab: rounded-rectangle outline, flat front/back, edges softened by a small fillet e
+  const x = -w / 2, y = -h / 2, sh = new THREE.Shape();
+  sh.moveTo(x + r, y); sh.lineTo(x + w - r, y); sh.absarc(x + w - r, y + r, r, -Math.PI / 2, 0, false);
+  sh.lineTo(x + w, y + h - r); sh.absarc(x + w - r, y + h - r, r, 0, Math.PI / 2, false);
+  sh.lineTo(x + r, y + h); sh.absarc(x + r, y + h - r, r, Math.PI / 2, Math.PI, false);
+  sh.lineTo(x, y + r); sh.absarc(x + r, y + r, r, Math.PI, Math.PI * 1.5, false);
+  const pts = sh.getSpacedPoints(480); pts.pop();
+  const n = pts.length, nrm = pts.map((pt, i) => {
+    const a = pts[(i - 1 + n) % n], b = pts[(i + 1) % n];
+    let tx = b.x - a.x, ty = b.y - a.y; const l = Math.hypot(tx, ty) || 1;
+    return [ty / l, -tx / l];
+  });
+  const S = 5, prof = [];
+  for (let k = 0; k <= S; k++) { const t = (Math.PI / 2) * (1 - k / S); prof.push([e * (1 - Math.cos(t)), -d / 2 + e - e * Math.sin(t), Math.cos(t), -Math.sin(t)]); }
+  for (let k = 0; k <= S; k++) { const t = (Math.PI / 2) * (k / S); prof.push([e * (1 - Math.cos(t)), d / 2 - e + e * Math.sin(t), Math.cos(t), Math.sin(t)]); }
+  const pos = [], nor = [], uv = [], idx = [];
+  const put = (px, py, pz, nx, ny, nz) => { pos.push(px, py, pz); nor.push(nx, ny, nz); uv.push(px / w + 0.5, py / h + 0.5); };
+  for (const [ins, z, c, sz] of prof) for (let i = 0; i < n; i++) {
+    const [nx, ny] = nrm[i];
+    put(pts[i].x - nx * ins, pts[i].y - ny * ins, z, nx * c, ny * c, sz);
+  }
+  const R = prof.length;
+  for (let k = 0; k < R - 1; k++) for (let i = 0; i < n; i++) {
+    const j = (i + 1) % n, b0 = k * n + i, b1 = k * n + j, f0 = (k + 1) * n + i, f1 = (k + 1) * n + j;
+    idx.push(b0, b1, f1, b0, f1, f0);
+  }
+  const cb = pos.length / 3; put(0, 0, -d / 2, 0, 0, -1);
+  const cf = pos.length / 3; put(0, 0, d / 2, 0, 0, 1);
+  const last = (R - 1) * n;
+  for (let i = 0; i < n; i++) { const j = (i + 1) % n; idx.push(cf, last + i, last + j); idx.push(cb, j, i); }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(idx);
+  return g;
+}
+
+// ---------- carved face content (drawn into a texture on every block) ----------
+function faceTexture(i) {
+  const portrait = mode === 'portrait';
+  const W = faceTexW, H = Math.round(W * M.h / M.w);
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const x = c.getContext('2d');
+  x.imageSmoothingQuality = 'high';
+  const D = portrait ? 330 : 1000, k = W / D, w = D, h = H / k;
+  x.scale(k, k);
+  const pad = w * 0.075, maxW = Math.min(w - pad * 2, 660);
+  let y = h * 0.075;
+  const C = { text: '#F2F3F5', body: '#C9CDD3', muted: '#9AA0AB', subtle: '#8C929D', lime: '#B8F25C' };
+  const SG = '"Space Grotesk", system-ui, sans-serif', IN = 'Inter, system-ui, sans-serif';
+  const carve = (str, X, Y, font, color, align = 'left') => {
+    x.font = font; x.textAlign = align; x.textBaseline = 'alphabetic';
+    x.fillStyle = color; x.fillText(str, X, Y);
+    return x.measureText(str).width;
+  };
+  const wrap = (str, X, Y, mw, size, lh, color, fam = IN, weight = 400) => {
+    const f = `${weight} ${size}px ${fam}`; x.font = f;
+    let line = '';
+    for (const wd of str.split(' ')) {
+      const t = line ? line + ' ' + wd : wd;
+      if (x.measureText(t).width > mw && line) { carve(line, X, Y, f, color); Y += size * lh; line = wd; x.font = f; }
+      else line = t;
+    }
+    if (line) { carve(line, X, Y, f, color); Y += size * lh; }
+    return Y;
+  };
+  const pill = (str, X, Y, size) => {
+    x.font = `500 ${size}px ${IN}`;
+    const ph = size * 2, pw = x.measureText(str).width + size * 1.7;
+    x.beginPath(); x.roundRect(X, Y, pw, ph, ph / 2);
+    x.fillStyle = 'rgba(184,242,92,0.10)'; x.fill();
+    x.strokeStyle = 'rgba(184,242,92,0.3)'; x.lineWidth = 1; x.stroke();
+    x.fillStyle = C.lime; x.textAlign = 'left'; x.textBaseline = 'middle';
+    x.fillText(str, X + size * 0.85, Y + ph / 2 + 0.5);
+    return pw;
+  };
+  const pills = (arr, X, Y, size = 13) => { let px = X; for (const t of arr) px += pill(t, px, Y, size) + 8; };
+  const label = (num, name) => {
+    const nw = carve(num, pad, y + 15, `600 15px ${IN}`, C.lime);
+    carve(name, pad + nw + 10, y + 15, `400 15px ${IN}`, C.muted);
+    y += 15;
+  };
+  const sample = (t) => carve(t, pad, h * 0.93, `400 12.5px ${IN}`, '#6E747F');
+  const rule = () => { x.fillStyle = 'rgba(255,255,255,0.08)'; x.fillRect(pad, y, w - pad * 2, 1); };
+
+  if (i === 0) {
+    x.font = `500 15px ${IN}`;
+    const bt = 'Available for work', bw = x.measureText(bt).width + 46, bh = 32, bx = w / 2 - bw / 2, by = h * 0.075;
+    x.beginPath(); x.roundRect(bx, by, bw, bh, bh / 2);
+    x.fillStyle = 'rgba(184,242,92,0.08)'; x.fill(); x.strokeStyle = 'rgba(184,242,92,0.32)'; x.stroke();
+    x.beginPath(); x.arc(bx + 18, by + bh / 2, 4, 0, Math.PI * 2); x.fillStyle = C.lime; x.fill();
+    x.textAlign = 'left'; x.textBaseline = 'middle'; x.fillText(bt, bx + 30, by + bh / 2 + 0.5);
+    const ry = h * (portrait ? 0.68 : 0.71);
+    carve('Web Developer · APT Solution', w / 2, ry, `500 ${portrait ? 18 : 26}px ${SG}`, C.text, 'center');
+    carve('I turn ideas into things people can actually use.', w / 2, ry + (portrait ? 26 : 36), `400 ${portrait ? 13 : 17}px ${IN}`, C.muted, 'center');
+  } else if (i === 1) {
+    label('01', 'About');
+    y += portrait ? 44 : 64;
+    y = wrap('Ideas, made real.', pad, y, maxW, portrait ? 28 : 46, 1.1, C.text, SG, 600) + 10;
+    y = wrap("I'm Pravartak, a developer who loves turning ideas into something real. It started with curiosity about how websites actually work, and became a habit of building, breaking and learning.", pad, y, maxW, portrait ? 14.5 : 18, 1.6, C.body) + 8;
+    wrap("Right now I'm building IdeaMatcher, a platform that helps developers find teammates and collaborate on projects.", pad, y, maxW, portrait ? 14.5 : 18, 1.6, C.body);
+  } else if (i === 2) {
+    label('02', 'Experience');
+    y += portrait ? 44 : 64;
+    y = wrap("Where I've built.", pad, y, maxW, portrait ? 28 : 46, 1.1, C.text, SG, 600) - 10;
+    const rows = [
+      { when: 'Aug 2026 – now', title: 'Web Developer · APT Solution', desc: 'Building and shipping web features for client products.', tags: ['Next.js', 'TypeScript'] },
+      { when: '2025 – now', title: 'Freelance developer', desc: 'Storefronts and custom sites for small businesses.', tags: ['Shopify', 'React'] },
+    ];
+    for (const r of rows) {
+      rule(); y += 30;
+      let cx = pad;
+      if (portrait) { carve(r.when, pad, y, `400 12.5px ${IN}`, C.subtle); y += 22; }
+      else { carve(r.when, pad, y, `400 14px ${IN}`, C.subtle); cx = pad + (w - pad * 2) * 0.24; }
+      let yy = wrap(r.title, cx, y, w - pad - cx, portrait ? 17 : 21, 1.25, C.text, SG, 600);
+      yy = wrap(r.desc, cx, yy + 2, w - pad - cx, portrait ? 13.5 : 16, 1.5, C.muted);
+      pills(r.tags, cx, yy - 8, portrait ? 12 : 13);
+      y = yy + 34;
+    }
+    sample('Sample details, to be replaced with real ones');
+  } else if (i >= 3 && i <= 5) {
+    const P = PROJECTS[i - 3];
+    label('03', 'Projects');
+    carve(`${i - 2} / ${PROJECTS.length}`, w - pad, y, `400 14px ${IN}`, C.subtle, 'right');
+    y += portrait ? 22 : 30;
+    const bw = portrait ? w - pad * 2 : (w - pad * 2) * 0.52, bh = portrait ? bw * 9 / 16 : Math.min(bw * 0.78, h * 0.86 - y - 30);
+    // little website mock-up instead of an empty screenshot box
+    x.save();
+    x.beginPath(); x.roundRect(pad, y, bw, bh, 12); x.fillStyle = '#12161c'; x.fill();
+    x.strokeStyle = 'rgba(255,255,255,0.09)'; x.lineWidth = 1; x.stroke(); x.clip();
+    const bar = Math.max(14, bh * 0.1);
+    x.fillStyle = '#1a1f27'; x.fillRect(pad, y, bw, bar);
+    ['#5a606b', '#5a606b', '#5a606b'].forEach((col, j) => { x.beginPath(); x.arc(pad + 12 + j * 11, y + bar / 2, 3, 0, Math.PI * 2); x.fillStyle = col; x.fill(); });
+    const ix = pad + bw * 0.07, iw = bw * 0.86, iy = y + bar + bh * 0.08, ih = bh - bar - bh * 0.14;
+    const blk = (bx, by, bwid, bht, col, rad = 4) => { x.beginPath(); x.roundRect(bx, by, bwid, bht, rad); x.fillStyle = col; x.fill(); };
+    if (P.kind === 0) {
+      blk(ix, iy, iw * 0.5, ih * 0.14, '#e8eaed'); blk(ix, iy + ih * 0.22, iw * 0.38, ih * 0.08, '#5a606b');
+      blk(ix, iy + ih * 0.36, iw * 0.2, ih * 0.12, P.accent, 20);
+      for (let j = 0; j < 3; j++) { blk(ix + j * iw * 0.345, iy + ih * 0.6, iw * 0.31, ih * 0.4, '#1f252e', 6); blk(ix + j * iw * 0.345 + 6, iy + ih * 0.66, iw * 0.12, ih * 0.06, P.accent); }
+    } else if (P.kind === 1) {
+      blk(ix, iy, iw, ih * 0.46, P.accent, 6);
+      blk(ix + iw * 0.06, iy + ih * 0.12, iw * 0.4, ih * 0.1, '#0e1013'); blk(ix + iw * 0.06, iy + ih * 0.27, iw * 0.25, ih * 0.06, 'rgba(14,16,19,0.55)');
+      for (let j = 0; j < 4; j++) blk(ix + j * iw * 0.255, iy + ih * 0.56, iw * 0.23, ih * 0.44, '#1f252e', 6);
+    } else {
+      blk(ix, iy, iw * 0.3, ih * 0.1, '#e8eaed'); blk(ix + iw * 0.72, iy, iw * 0.28, ih * 0.1, P.accent, 20);
+      for (let j = 0; j < 4; j++) { const gx = ix + j * iw * 0.255; blk(gx, iy + ih * 0.22, iw * 0.23, ih * 0.52, '#1f252e', 6); blk(gx + iw * 0.06, iy + ih * 0.32, iw * 0.11, ih * 0.22, P.accent, 30); blk(gx, iy + ih * 0.82, iw * 0.16, ih * 0.07, '#5a606b'); }
+    }
+    x.restore();
+    const cx = portrait ? pad : pad + bw + (w - pad * 2) * 0.05;
+    let ty = portrait ? y + bh + 36 : y + 28;
+    const tsize = portrait ? 21 : 30;
+    const tw = wrap(P.title, cx, ty, w - pad - cx - 50, tsize, 1.1, C.text, SG, 600);
+    carve(P.year, w - pad, ty, `400 13px ${IN}`, C.subtle, 'right');
+    ty = wrap(P.desc, cx, tw + (portrait ? 6 : 12), w - pad - cx, portrait ? 14 : 16.5, 1.55, C.body);
+    pills(P.tags, cx, ty - 6, portrait ? 12 : 13);
+    const lf = `500 ${portrait ? 14 : 16}px ${IN}`, ly = ty + (portrait ? 44 : 52);
+    let lx = cx;
+    for (const l of P.links) lx += carve(l, lx, ly, lf, C.lime) + 26;
+    if (!portrait) sample('Sample project details');
+  } else {
+    label('04', 'Contact');
+    y += portrait ? 54 : 84;
+    const size = portrait ? 32 : 64, f = `600 ${size}px ${SG}`;
+    if (portrait) { carve("Let's build", pad, y, f, C.text); y += size * 1.02; }
+    const bw = carve(portrait ? 'something' : "Let's build something", pad, y, f, C.text);
+    carve('.', pad + bw, y, f, C.lime);
+    y = wrap('Open to freelance projects, internships and full-time roles.', pad, y + (portrait ? 30 : 46), maxW, portrait ? 14.5 : 18, 1.55, C.body) + 6;
+    x.font = `600 ${portrait ? 14 : 16}px ${IN}`;
+    const mt = 'you@example.com  →', mw = x.measureText(mt).width + 44;
+    x.beginPath(); x.roundRect(pad, y, mw, 48, 24); x.fillStyle = C.lime; x.fill();
+    x.fillStyle = 'rgba(0,0,0,0.18)'; x.fillRect(pad + 20, y + 1, mw - 40, 1);
+    x.fillStyle = '#0E1013'; x.textAlign = 'left'; x.textBaseline = 'middle'; x.fillText(mt, pad + 22, y + 25);
+    y += portrait ? 80 : 92;
+    let sx = pad;
+    for (const t of ['GitHub ↗', 'LinkedIn ↗', 'X ↗', 'Résumé ↗']) sx += carve(t, sx, y, `500 ${portrait ? 14 : 16}px ${IN}`, C.text) + (portrait ? 16 : 26);
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  return t;
+}
+function build(newMode) {
+  mode = newMode; M = MODES[mode];
+  const geo = slabGeometry(M.w, M.h, M.d, M.r, 0.035);
+  floor.position.y = -M.h / 2 - 0.95;
+  const fg = new THREE.PlaneGeometry(M.w - 0.02, M.h - 0.02);
+  blocks.forEach((b, i) => {
+    b.body.geometry.dispose(); b.body.geometry = geo;
+    b.face.geometry.dispose(); b.face.geometry = fg;
+    b.face.position.set(0, 0, M.d / 2 + 0.003);
+  });
+  const kr = mode === 'portrait' ? 0.17 : 0.22, kl = 0.14;
+  kMain.geometry.dispose(); kMain.geometry = new THREE.CylinderGeometry(kr, kr, kl, 64).rotateZ(Math.PI / 2);
+  kRing.geometry.dispose(); kRing.geometry = new THREE.CylinderGeometry(kr + 0.006, kr + 0.006, 0.024, 64).rotateZ(Math.PI / 2);
+  kStem.geometry.dispose(); kStem.geometry = new THREE.CylinderGeometry(0.045, 0.045, 0.16, 24).rotateZ(Math.PI / 2);
+  kStem.position.set(-(kl / 2 + 0.08), 0, 0);
+  const rest = new THREE.Object3D(); rest.rotation.set(REST_X, REST_Y, 0); rest.updateMatrixWorld();
+  knob.position.set(M.w / 2 + 0.22 + kl / 2, 0, 0).applyMatrix4(rest.matrixWorld);
+  knob.rotation.set(REST_X, REST_Y, 0);
+  const nt = nameTexture(mode === 'portrait');
+  nameMat.uniforms.map.value?.dispose();
+  nameMat.uniforms.map.value = nt.t;
+  const nw = M.w * M.nameW, nh = nw / nt.aspect;
+  namePlane.geometry.dispose(); namePlane.geometry = new THREE.PlaneGeometry(nw, nh);
+  namePlane.position.set(0, M.nameY, M.d / 2 + 0.004);
+  nameMat.uniforms.uSize.value.set(nw, nh);
+  nameMat.uniforms.uOffset.value.set(0, M.nameY);
+  nameMat.uniforms.uImpact.value.set(M.impact[0], M.impact[1]);
+  nameMat.uniforms.uTexel.value.set(1 / nt.w, 1 / nt.h);
+  for (const r of rings) r.position.set(M.impact[0], M.impact[1], M.d / 2 + 0.006);
+  glowLight.position.set(0, M.h / 2 + 1.5, M.d / 2 + 1.0);
+}
+
+let vw = 1, vh = 1, camDist = 10, focalPx = 1, faceTexW = 0, faceMode = '', faceTimer = 0;
+function buildFaces() {
+  blocks.forEach((b, i) => {
+    b.face.material.map?.dispose();
+    b.face.material.map = faceTexture(i);
+    b.face.material.needsUpdate = true;
+  });
+}
+function resize() {
+  vw = innerWidth; vh = innerHeight;
+  const m = vw / vh < 0.85 ? 'portrait' : 'landscape';
+  if (m !== mode) build(m);
+  renderer.setSize(vw, vh, false);
+  composer.setSize(vw, vh);
+  camera.aspect = vw / vh; camera.updateProjectionMatrix();
+  const t = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+  camDist = Math.max(M.h / M.fitH / (2 * t), M.w / M.fitW / (2 * t * camera.aspect)) + M.d / 2;
+  focalPx = (vh / 2) / t;
+  const bh = 2 * t * (camDist + 14) * 1.3;
+  back.scale.set(bh * camera.aspect, bh, 1);
+  backMat.uniforms.uAspect.value = camera.aspect;
+  splashMat.uniforms.uScale.value = renderer.domElement.height / (2 * t);
+  // print the faces at the screen's real pixel density (face width on screen x DPR), capped at 4096px
+  const want = Math.min(4096, Math.max(1024, Math.round(M.w * focalPx / (camDist - M.d / 2) * DPR * 1.15)));
+  if (faceMode !== mode || Math.abs(want - faceTexW) / (faceTexW || 1) > 0.15) {
+    clearTimeout(faceTimer);
+    const run = () => { faceTexW = want; faceMode = mode; buildFaces(); };
+    faceTexW ? (faceTimer = setTimeout(run, 200)) : run();
+  }
+  dustMat.uniforms.uScale.value = renderer.domElement.height / (2 * t);
+}
+
+// ---------- UI ----------
+const faceEl = $('#face');
+const faces = [...document.querySelectorAll('.fc')];
+const dotsEl = $('#dots');
+dotsEl.innerHTML = LABELS.map((l, i) => `<button class="dot" type="button" data-i="${i}" aria-label="Go to ${l}"><span>${l}</span><i></i></button>`).join('');
+const dots = [...dotsEl.children];
+const skipBtn = $('#skip');
+const root = document.documentElement;
+
+// ---------- state ----------
+let introT = reduce ? END : 0, time = 0, cur = 0, target = 0, anim = null, lockUntil = 0, spin = 0;
+let tmx = 0, tmy = 0, px = 0, py = 0, shown = -1;
+const startHash = IDS.indexOf(location.hash.slice(1));
+if (startHash > 0) { introT = END; cur = target = startHash; }
+
+function setDots() {
+  dots.forEach((d, i) => d.setAttribute('aria-current', i === target ? 'true' : 'false'));
+}
+setDots();
+
+function go(i) {
+  i = Math.max(0, Math.min(N - 1, i));
+  if (i === target || anim || introT < END) return;
+  const dist = Math.abs(i - cur);
+  anim = { from: cur, to: i, t0: time, dur: reduce ? 0.35 : 0.95 + 0.25 * (dist - 1) };
+  target = i; setDots();
+  try { history.replaceState(null, '', IDS[i] ? '#' + IDS[i] : location.pathname + location.search); } catch (e) {}
+}
+function skip() { if (introT < END) introT = END; }
+function replay() {
+  introT = 0; anim = null; cur = target = 0; setDots();
+  try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+}
+skipBtn.addEventListener('click', (e) => { e.stopPropagation(); introT < END ? skip() : replay(); });
+dots.forEach((d) => d.addEventListener('click', () => go(+d.dataset.i)));
+
+let acc = 0, accTimer = 0;
+addEventListener('wheel', (e) => {
+  e.preventDefault();
+  if (introT < END) { skip(); return; }
+  spin += e.deltaY * 0.0015;
+  if (anim || time < lockUntil) return;
+  acc += e.deltaY;
+  clearTimeout(accTimer); accTimer = setTimeout(() => { acc = 0; }, 180);
+  if (Math.abs(acc) > 40) { go(target + Math.sign(acc)); acc = 0; }
+}, { passive: false });
+let ty = null;
+addEventListener('touchstart', (e) => { ty = e.touches[0].clientY; }, { passive: true });
+addEventListener('touchend', (e) => {
+  if (ty === null || dragUsed) { ty = null; dragUsed = false; return; }
+  const dy = e.changedTouches[0].clientY - ty; ty = null;
+  if (introT < END) { skip(); return; }
+  if (Math.abs(dy) > 40 && !anim && time >= lockUntil) go(target + (dy < 0 ? 1 : -1));
+});
+addEventListener('keydown', (e) => {
+  if (introT < END && e.key !== 'Tab') { skip(); return; }
+  if (['ArrowDown', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); go(target + 1); }
+  else if (['ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); go(target - 1); }
+  else if (e.key === 'Home') go(0);
+  else if (e.key === 'End') go(N - 1);
+});
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+let drag = null, dragUsed = false;
+const onKnob = (e) => { ndc.set((e.clientX / vw) * 2 - 1, -(e.clientY / vh) * 2 + 1); ray.setFromCamera(ndc, camera); return ray.intersectObject(kMain, false).length > 0; };
+canvas.addEventListener('pointerdown', (e) => {
+  if (introT < END) { skip(); return; }
+  if (onKnob(e)) { drag = { y: e.clientY, acc: 0 }; dragUsed = true; canvas.setPointerCapture(e.pointerId); canvas.style.cursor = 'grabbing'; }
+});
+canvas.addEventListener('pointermove', (e) => {
+  if (drag) {
+    const dy = e.clientY - drag.y; drag.y = e.clientY; spin += dy * 0.012; drag.acc += dy;
+    if (Math.abs(drag.acc) > 70 && !anim && time >= lockUntil) { go(target + (drag.acc < 0 ? 1 : -1)); drag.acc = 0; }
+  } else canvas.style.cursor = introT >= END && onKnob(e) ? 'grab' : '';
+});
+canvas.addEventListener('pointerup', () => { drag = null; canvas.style.cursor = ''; });
+addEventListener('pointermove', (e) => { tmx = (e.clientX / vw) * 2 - 1; tmy = (e.clientY / vh) * 2 - 1; });
+addEventListener('hashchange', () => { const i = IDS.indexOf(location.hash.slice(1)); if (i >= 0) go(i); });
+addEventListener('resize', resize);
+
+// ---------- intro timeline ----------
+function introState(t) {
+  const ig = clamp01((t - 2.3) / 0.55);
+  let flick = 1;
+  if (ig > 0 && ig < 1) flick = (Math.sin(t * 61) > -0.2 ? 1 : 0.2) * (0.55 + 0.45 * Math.abs(Math.sin(t * 23)));
+  return {
+    rise: eOut(clamp01(t / 0.9)),
+    td: (t - 0.8) / 0.6,
+    age: t - 1.4,
+    fill: eOut(clamp01((t - 1.5) / 1.1)) * 2.6,
+    ignite: ig * flick,
+    flood: eInOut(clamp01((t - 2.7) / 1.1)),
+    stand: eInOut(clamp01((t - 2.85) / 1.0)),
+    ui: clamp01((t - 3.4) / 0.8),
+    deckIn: eOut(clamp01((t - 3.5) / 1.1)),
+    camMul: 1 + (1 - eOut(clamp01(t / 4.4))) * 0.14,
+  };
+}
+
+// ---------- frame ----------
+const v3 = new THREE.Vector3(), v4 = new THREE.Vector3();
+const clock = new THREE.Clock();
+function placeBlocks(I, glow) {
+  const envI = 0.12 + I.flood * 0.75;
+  blocks.forEach((b, k) => {
+    const g = b.group;
+    const r = k - cur;
+    let y = 0, z = 0, rx = REST_X, ry = REST_Y, sc = 1, dim = 1, vis = true;
+    if (k === 0 && introT < END) {
+      y = (1 - I.rise) * -4.6; rx = lerp(INTRO_X, REST_X, I.stand); ry = REST_Y * I.flood;
+    } else if (r >= 0) {
+      const rr = r + (k > 0 ? (1 - I.deckIn) * 2.2 : 0);
+      y = -rr * 0.42; z = -rr * 1.25; sc = 1 - rr * 0.05; rx = REST_X + rr * 0.03;
+      dim = clamp01(1 - rr * 0.3) * (k > 0 ? I.deckIn : 1);
+      vis = rr < 3.6 && dim > 0.01;
+    } else {
+      const t = -r;
+      y = t * 3.4; z = t * 1.8; rx = REST_X - t * 1.15; ry = REST_Y * (1 - t);
+      vis = t < 1.25;
+    }
+    const near = clamp01(1 - Math.abs(r));
+    rx += py * 0.04 * near; ry += px * 0.06 * near;
+    g.position.set(0, y, z); g.rotation.set(rx, ry, 0); g.scale.setScalar(sc); g.visible = vis;
+    b.mat.envMapIntensity = envI * (0.3 + 0.7 * dim);
+    b.mat.color.copy(baseColor).multiplyScalar(0.5 + 0.5 * dim);
+    b.face.material.color.setScalar(0.3 + 0.7 * dim);
+    b.face.material.opacity = k === 0 && introT < END ? I.ui : 1;
+  });
+  accentMat.opacity = I.ui;
+  knob.visible = I.deckIn > 0.01;
+  knob.scale.setScalar(Math.max(0.001, I.deckIn));
+  spinner.rotation.x = -cur * 2.4 - spin - (1 - I.deckIn) * 4;
+  nameMat.uniforms.uEnv.value = envI;
+  nameMat.uniforms.uGlow.value = glow;
+  nameMat.uniforms.uFill.value = I.fill;
+  nameMat.uniforms.uTime.value = time;
+  glowLight.intensity = glow * 3.0;
+}
+function updateIntroFx(I) {
+  hero.updateMatrixWorld(true);
+  const impact = v3.set(M.impact[0], M.impact[1], M.d / 2).applyMatrix4(hero.matrixWorld);
+  if (I.td >= 0 && I.td < 1 && introT < END) {
+    drop.visible = true;
+    drop.position.set(impact.x, impact.y + (1 - I.td * I.td) * 5.5 + 0.12, impact.z);
+    drop.scale.set(1 - I.td * 0.15, 1 + I.td * 0.7, 1 - I.td * 0.15);
+  } else drop.visible = false;
+  splash.visible = I.age > 0 && I.age < 1.7 && introT < END;
+  splashMat.uniforms.uAge.value = I.age;
+  splashMat.uniforms.uOrigin.value.copy(impact);
+  rings.forEach((ring, j) => {
+    const a = I.age - j * 0.18;
+    const on = a > 0 && a < 1 && introT < END;
+    ring.visible = on;
+    if (on) { ring.scale.setScalar(0.05 + eOut(a) * 1.5); ring.material.opacity = (1 - a) * (j ? 0.4 : 0.7); }
+  });
+}
+function updateFace(I) {
+  const idx = Math.round(cur);
+  if (idx !== shown) { faces.forEach((f, i) => f.classList.toggle('on', i === idx)); shown = idx; }
+  const settled = !anim && introT >= END;
+  const g = blocks[idx].group;
+  g.updateMatrixWorld(true);
+  v3.set(0, 0, M.d / 2 + 0.001).applyMatrix4(g.matrixWorld);
+  v4.copy(v3).applyMatrix4(camera.matrixWorldInverse);
+  const s = focalPx / -v4.z;
+  v3.project(camera);
+  const cx = (v3.x * 0.5 + 0.5) * vw, cy = (-v3.y * 0.5 + 0.5) * vh;
+  const W = M.w * g.scale.x * s, H = M.h * g.scale.y * s;
+  faceEl.style.width = W + 'px'; faceEl.style.height = H + 'px';
+  faceEl.style.transform = `translate(${cx - W / 2}px, ${cy - H / 2}px) perspective(${focalPx}px) rotateX(${-g.rotation.x}rad) rotateY(${g.rotation.y}rad)`;
+  faceEl.style.visibility = settled ? 'visible' : 'hidden';
+  root.style.setProperty('--ui', I.ui.toFixed(3));
+  root.style.setProperty('--hint', (introT >= END && target < N - 1 ? 1 : 0) + '');
+  skipBtn.textContent = introT < END ? 'Skip intro' : 'Replay intro';
+}
+function frame() {
+  const dt = Math.min(clock.getDelta(), 0.05);
+  time += dt;
+  if (introT < END) introT = Math.min(END, introT + dt);
+  if (anim) {
+    const k = clamp01((time - anim.t0) / anim.dur);
+    cur = lerp(anim.from, anim.to, eInOut(k));
+    if (k >= 1) { cur = anim.to; anim = null; lockUntil = time + 0.3; }
+  }
+  px = lerp(px, tmx, 0.05); py = lerp(py, tmy, 0.05);
+  const I = introState(introT);
+  const glow = 1.6 * I.ignite * (1 + 0.07 * Math.sin(time * 1.7));
+  camera.position.set(0, 0.12, camDist * I.camMul);
+  camera.lookAt(0, -0.06, 0);
+  camera.updateMatrixWorld();
+  placeBlocks(I, glow);
+  updateIntroFx(I);
+  key.intensity = I.flood * 0.7;
+  backMat.uniforms.uFlood.value = I.flood;
+  floorMat.uniforms.uFlood.value = I.flood;
+  floorMat.uniforms.uGlow.value = glow / 1.6;
+  dustMat.uniforms.uTime.value = time;
+  dustMat.uniforms.uFlood.value = I.flood;
+  dust.position.set(-px * 0.35, py * 0.2, 0);
+  bloom.strength = 0.2 + I.ignite * 0.55;
+  composer.render();
+  updateFace(I);
+  requestAnimationFrame(frame);
+}
+
+// fonts first, so the engraved name uses Space Grotesk
+Promise.race([
+  Promise.all(['700 200px "Space Grotesk"', '600 40px "Space Grotesk"', '500 20px "Space Grotesk"', '400 16px Inter', '500 16px Inter', '600 16px Inter'].map((f) => document.fonts.load(f))),
+  new Promise((r) => setTimeout(r, 2500)),
+]).catch(() => {}).finally(() => {
+  resize();
+  clock.getDelta();
+  requestAnimationFrame(frame);
+});
+}
+</script>
+</body>
+</html>
