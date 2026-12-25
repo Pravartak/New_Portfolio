@@ -1,54 +1,56 @@
 "use client";
 
 import { useFrame } from "@react-three/fiber";
-import { useEffect, useMemo, useRef } from "react";
-import type { Group, MeshPhysicalMaterial } from "three";
-import {
-	BLOCK_MATERIAL,
-	BLOCK_SIZES,
-	EDGE_FILLET,
-	ENV_INTENSITY_START,
-	INTRO_RISE_FROM_Y,
-	INTRO_ROTATION_X,
-} from "./constants";
+import { useRef } from "react";
+import { Color, type BufferGeometry, type Group, type MeshPhysicalMaterial } from "three";
+import { blockPose, createPose } from "./blockPose";
+import { BLOCK_MATERIAL, ENV_INTENSITY_START } from "./constants";
 import Drop from "./Drop";
 import { live, useIntroStore } from "./introState";
 import NameEngraving from "./NameEngraving";
 import Ripples from "./Ripples";
-import { slabGeometry } from "./slabGeometry";
 import Splash from "./Splash";
-import { useBlockMode } from "./useBlockMode";
+
+const baseColor = new Color(BLOCK_MATERIAL.color);
+
+interface BlockProps {
+	/** Position in the deck; 0 is the hero with the engraved name. */
+	index: number;
+	/** The slab, shared by every block. */
+	geometry: BufferGeometry;
+}
 
 /**
- * The hero block with the engraved name. Its pose and reflections come from
- * IntroDirector's `live` values; the drop, splash and ripples are mounted
- * only while the intro plays.
+ * One block of the deck, posed every frame by blockPose(). Blocks farther
+ * back get darker and reflect less. The hero (index 0) also carries the
+ * engraved name and, while the intro plays, the drop, splash and ripples.
  */
-export default function Block() {
-	const mode = useBlockMode();
-	const playing = useIntroStore((state) => state.status === "playing");
+export default function Block({ index, geometry }: BlockProps) {
+	const isHero = index === 0;
+	const playing = useIntroStore((state) => isHero && state.status === "playing");
 	const group = useRef<Group>(null);
 	const material = useRef<MeshPhysicalMaterial>(null);
-
-	const geometry = useMemo(() => {
-		const { w, h, d, r } = BLOCK_SIZES[mode];
-		return slabGeometry(w, h, d, r, EDGE_FILLET);
-	}, [mode]);
-
-	useEffect(() => () => geometry.dispose(), [geometry]);
+	const pose = useRef(createPose());
 
 	useFrame(() => {
-		group.current?.position.setY(live.heroY);
-		group.current?.rotation.set(live.heroRotX, live.heroRotY, 0);
-		if (material.current) material.current.envMapIntensity = live.env;
+		const p = blockPose(index, pose.current);
+		const g = group.current;
+		if (g) {
+			g.visible = p.visible;
+			g.position.set(0, p.y, p.z);
+			g.rotation.set(p.rotX, p.rotY, 0);
+			g.scale.setScalar(p.scale);
+		}
+		const m = material.current;
+		if (m) {
+			m.color.copy(baseColor).multiplyScalar(0.5 + 0.5 * p.dim);
+			m.envMapIntensity = live.env * (0.3 + 0.7 * p.dim);
+		}
 	});
 
 	return (
 		<>
-			<group
-				ref={group}
-				position={[0, INTRO_RISE_FROM_Y, 0]}
-				rotation={[INTRO_ROTATION_X, 0, 0]}>
+			<group ref={group} visible={false}>
 				<mesh geometry={geometry}>
 					<meshPhysicalMaterial
 						ref={material}
@@ -56,7 +58,7 @@ export default function Block() {
 						envMapIntensity={ENV_INTENSITY_START}
 					/>
 				</mesh>
-				<NameEngraving />
+				{isHero && <NameEngraving />}
 				{playing && <Ripples />}
 			</group>
 			{playing && (

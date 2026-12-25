@@ -1,5 +1,6 @@
 import gsap from "gsap";
 import { INTRO_CAMERA_PULLBACK, NAME_FILL_FULL } from "./constants";
+import { resetDeck } from "./deckControl";
 import { intro, useIntroStore } from "./introState";
 
 /**
@@ -80,9 +81,12 @@ export function prefersReducedMotion() {
 	return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-/** Reduced motion: no intro, straight to the lit hero. */
-export function showFinalState() {
-	useIntroStore.setState({ reducedMotion: true });
+/**
+ * Straight to the final state with no intro: under reduced motion, or when
+ * the URL opens a block other than the hero.
+ */
+export function showFinalState(reducedMotion: boolean) {
+	useIntroStore.setState({ reducedMotion });
 	build("full").progress(1);
 	finish();
 }
@@ -102,14 +106,16 @@ export function skipIntro() {
 	finish();
 }
 
-/** Plays the full intro again from the start. */
+/** Back to the hero and plays the full intro again from the start. */
 export function replayIntro() {
+	resetDeck(true);
 	useIntroStore.setState({ status: "playing" });
 	build("full").play(0);
 }
 
 /** Development scrubbing: pauses the full intro at `seconds`. */
 export function seekIntro(seconds: number) {
+	resetDeck(false);
 	const tl = timeline && timelineKind === "full" ? timeline : build("full");
 	tl.pause();
 	tl.time(seconds, true);

@@ -8,27 +8,33 @@ import {
 	ENV_INTENSITY_LIT,
 	ENV_INTENSITY_START,
 	GLOW_PULSE,
-	INTRO_RISE_FROM_Y,
-	INTRO_ROTATION_X,
 	NAME_GLOW_FULL,
 	PARALLAX,
-	REST_ROTATION_X,
-	REST_ROTATION_Y,
 } from "./constants";
+import { jumpTo, resetDeck, sectionFromHash } from "./deckControl";
 import { beginIntro, prefersReducedMotion, resetIntro, showFinalState } from "./intro";
 import { intro, live, useIntroStore } from "./introState";
 
 /**
  * Starts the intro and, every frame before anything else draws, turns the
  * raw `intro` values into the shared `live` values: glow with its flicker
- * and pulse, bloom, reflections, and the hero pose with mouse parallax.
+ * and pulse, bloom, reflections and the smoothed pointer. It also hands the
+ * UI fade to the page as the CSS variable --ui.
  */
 export default function IntroDirector() {
 	const nameReady = useIntroStore((state) => state.nameReady);
 
 	useEffect(() => {
-		if (prefersReducedMotion()) showFinalState();
-		return resetIntro;
+		// A URL with a block's hash opens that block with no intro, as does
+		// reduced motion (on the hero, unless the hash says otherwise).
+		const fromHash = sectionFromHash();
+		const reduced = prefersReducedMotion();
+		if (fromHash > 0) jumpTo(fromHash);
+		if (fromHash > 0 || reduced) showFinalState(reduced);
+		return () => {
+			resetIntro();
+			resetDeck(false);
+		};
 	}, []);
 
 	useEffect(() => {
@@ -62,11 +68,9 @@ export default function IntroDirector() {
 		live.pointerX += (targetX - live.pointerX) * ease;
 		live.pointerY += (targetY - live.pointerY) * ease;
 
-		live.heroY = (1 - intro.rise) * INTRO_RISE_FROM_Y;
-		live.heroRotX =
-			MathUtils.lerp(INTRO_ROTATION_X, REST_ROTATION_X, intro.stand) +
-			live.pointerY * PARALLAX.x;
-		live.heroRotY = REST_ROTATION_Y * intro.flood + live.pointerX * PARALLAX.y;
+		const ui = intro.ui.toFixed(3);
+		const root = document.documentElement.style;
+		if (root.getPropertyValue("--ui") !== ui) root.setProperty("--ui", ui);
 	}, -1);
 
 	return null;

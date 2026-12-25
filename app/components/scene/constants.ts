@@ -130,3 +130,36 @@ export const PARALLAX = { x: 0.04, y: 0.06, damping: 3.1 } as const;
 export const FLOOR_BELOW = 0.95;
 /** Drifting dust particles; phones get fewer. */
 export const DUST = { countDesktop: 520, countPhone: 260 } as const;
+
+// Deck (plan "Deck navigation"; where the plan and mockup differ, these are the mockup's).
+
+export const DECK = {
+	/** One-block move, ease-in-out cubic; each extra block (side dots) adds `extraPerBlock`. */
+	moveSeconds: 0.95,
+	extraPerBlock: 0.25,
+	/** Input stays locked this long after a move ends. */
+	lockSeconds: 0.3,
+	/** Reduced motion: a fade out and back in instead of the flip. */
+	reducedSeconds: 0.35,
+	/** Blocks behind the front one, per step of offset r. The plan says y 0.30; the mockup uses 0.42. */
+	behind: { y: 0.42, z: 1.25, scale: 0.05, tilt: 0.03, dim: 0.3, hideAfter: 3.6 },
+	/** The front block flipping away, per unit of t = −r. */
+	out: { rise: 3.4, toward: 1.8, tilt: 1.15, hideAfter: 1.25 },
+	/** Before the intro's deck slide-in, the blocks behind sit this many steps farther back. */
+	slideInSteps: 2.2,
+} as const;
+
+/** Gesture thresholds in CSS pixels; `wheelIdleMs` of quiet ends a wheel gesture. */
+export const DECK_INPUT = { wheelPx: 40, wheelIdleMs: 180, swipePx: 40, knobDragPx: 70 } as const;
+
+/** The knob beside the deck, like a watch crown. Spins are in radians. */
+export const KNOB = {
+	gap: 0.22,
+	radius: { landscape: 0.22, portrait: 0.17 },
+	length: 0.14,
+	perBlock: 2.4,
+	perWheelPx: 0.0015,
+	perDragPx: 0.012,
+	/** Extra turn it unwinds while sliding in with the deck. */
+	introSpin: 4,
+} as const;

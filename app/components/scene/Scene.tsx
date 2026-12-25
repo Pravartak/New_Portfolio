@@ -3,8 +3,8 @@
 import { Canvas } from "@react-three/fiber";
 import dynamic from "next/dynamic";
 import Backdrop from "./Backdrop";
-import Block from "./Block";
 import CameraRig from "./CameraRig";
+import Deck from "./Deck";
 import Dust from "./Dust";
 import Effects from "./Effects";
 import Floor from "./Floor";
@@ -44,7 +44,7 @@ export default function Scene() {
 				<Backdrop />
 				<Floor />
 				<Dust />
-				<Block />
+				<Deck />
 				<Effects />
 			</Canvas>
 		</>

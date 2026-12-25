@@ -82,3 +82,10 @@ body {
     translate: 0px 0px;
   }
 }
+
+/* The 3D site's scroll hint: the wheel dot rolls down the little mouse. */
+@keyframes hint-roll {
+  0% { transform: translateY(0); opacity: 1; }
+  70% { transform: translateY(7px); opacity: 0; }
+  100% { opacity: 0; }
+}
