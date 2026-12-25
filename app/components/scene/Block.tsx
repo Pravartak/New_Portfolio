@@ -9,10 +9,11 @@ import {
 	REST_ROTATION_X,
 	REST_ROTATION_Y,
 } from "./constants";
+import NameEngraving from "./NameEngraving";
 import { slabGeometry } from "./slabGeometry";
 import { useBlockMode } from "./useBlockMode";
 
-/** One dark, glossy block in its rest pose. */
+/** The hero block in its rest pose, with the engraved name on its face. */
 export default function Block() {
 	const mode = useBlockMode();
 
@@ -24,11 +25,14 @@ export default function Block() {
 	useEffect(() => () => geometry.dispose(), [geometry]);
 
 	return (
-		<mesh geometry={geometry} rotation={[REST_ROTATION_X, REST_ROTATION_Y, 0]}>
-			<meshPhysicalMaterial
-				{...BLOCK_MATERIAL}
-				envMapIntensity={ENV_INTENSITY_LIT}
-			/>
-		</mesh>
+		<group rotation={[REST_ROTATION_X, REST_ROTATION_Y, 0]}>
+			<mesh geometry={geometry}>
+				<meshPhysicalMaterial
+					{...BLOCK_MATERIAL}
+					envMapIntensity={ENV_INTENSITY_LIT}
+				/>
+			</mesh>
+			<NameEngraving />
+		</group>
 	);
 }

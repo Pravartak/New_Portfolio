@@ -12,11 +12,22 @@ export interface BlockSize {
 	/** Largest share of the viewport the block may fill. */
 	fitW: number;
 	fitH: number;
+	/** Name plane: vertical centre on the face, and width as a share of w. */
+	nameY: number;
+	nameW: number;
+	/** Where the drop lands on the face; the liquid spreads out from here. */
+	impact: readonly [number, number];
 }
 
 export const BLOCK_SIZES: Record<BlockMode, BlockSize> = {
-	landscape: { w: 3.6, h: 2.2, d: 0.56, r: 0.28, fitW: 0.8, fitH: 0.64 },
-	portrait: { w: 2.3, h: 3.3, d: 0.5, r: 0.26, fitW: 0.74, fitH: 0.6 },
+	landscape: {
+		w: 3.6, h: 2.2, d: 0.56, r: 0.28, fitW: 0.8, fitH: 0.64,
+		nameY: 0.08, nameW: 0.84, impact: [0.42, 0.1],
+	},
+	portrait: {
+		w: 2.3, h: 3.3, d: 0.5, r: 0.26, fitW: 0.74, fitH: 0.6,
+		nameY: 0.27, nameW: 0.82, impact: [0.28, 0.3],
+	},
 };
 
 /** Viewports narrower than this aspect ratio get the tall phone block. */
@@ -63,3 +74,16 @@ export const BLOOM = {
 	strengthStart: 0.2,
 	strengthLit: 0.75,
 } as const;
+
+/** The engraved name: one line on wide screens, two on phones. */
+export const NAME_LINES: Record<BlockMode, readonly string[]> = {
+	landscape: ["Pravartak Ambhore"],
+	portrait: ["Pravartak", "Ambhore"],
+};
+
+/** Liquid fill radius (scene units from the impact point) when it covers the name. */
+export const NAME_FILL_FULL = 2.6;
+/** Name glow at full strength, before the gentle pulse. */
+export const NAME_GLOW_FULL = 1.6;
+/** Lime point light in front of the name: its intensity is glow × this. */
+export const GLOW_LIGHT = { perGlow: 3, distance: 7, decay: 2 } as const;
