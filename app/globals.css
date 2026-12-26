@@ -89,3 +89,10 @@ body {
   70% { transform: translateY(7px); opacity: 0; }
   100% { opacity: 0; }
 }
+
+/* HeroPlaceholder: invisible for the first second, so fast devices go
+   straight from black into the 3D intro and only slow ones see it. */
+@keyframes placeholder-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}

@@ -12,14 +12,9 @@ import { intro, useIntroStore } from "./introState";
 /** Seconds the splash particles and ripples run after impact. */
 export const SPLASH_SECONDS = 1.7;
 
-const SEEN_KEY = "pa-intro-seen";
-
-type Kind = "full" | "short";
-
 let timeline: gsap.core.Timeline | null = null;
-let timelineKind: Kind | null = null;
 
-/** The 4.7-second first visit. */
+/** The 4.7-second intro, played on every visit. */
 function fullTimeline(tl: gsap.core.Timeline) {
 	tl.fromTo(intro, { rise: 0 }, { rise: 1, duration: 0.9, ease: "power2.out" }, 0)
 		.fromTo(intro, { camMul: INTRO_CAMERA_PULLBACK }, { camMul: 1, duration: 4.4, ease: "power2.out" }, 0)
@@ -35,46 +30,17 @@ function fullTimeline(tl: gsap.core.Timeline) {
 		.set({}, {}, 4.7);
 }
 
-/** The 1.5-second repeat visit: no drop, the name ignites straight away. */
-function shortTimeline(tl: gsap.core.Timeline) {
-	tl.set(intro, { drop: 1, splash: SPLASH_SECONDS }, 0)
-		.fromTo(intro, { rise: 0 }, { rise: 1, duration: 0.6, ease: "power2.out" }, 0)
-		.fromTo(intro, { camMul: INTRO_CAMERA_PULLBACK }, { camMul: 1, duration: 1.4, ease: "power2.out" }, 0)
-		.fromTo(intro, { fill: 0 }, { fill: NAME_FILL_FULL, duration: 0.6, ease: "power2.out" }, 0.05)
-		.fromTo(intro, { ignite: 0 }, { ignite: 1, duration: 0.35, ease: "none" }, 0.15)
-		.fromTo(intro, { flood: 0 }, { flood: 1, duration: 0.8, ease: "power2.inOut" }, 0.3)
-		.fromTo(intro, { stand: 0 }, { stand: 1, duration: 0.8, ease: "power2.inOut" }, 0.3)
-		.fromTo(intro, { ui: 0 }, { ui: 1, duration: 0.6, ease: "none" }, 0.8)
-		.fromTo(intro, { deckIn: 0 }, { deckIn: 1, duration: 0.9, ease: "power2.out" }, 0.6)
-		.set({}, {}, 1.5);
-}
-
-function build(kind: Kind) {
+function build() {
 	timeline?.kill();
 	const tl = gsap.timeline({ paused: true, onComplete: finish });
-	if (kind === "full") fullTimeline(tl);
-	else shortTimeline(tl);
+	fullTimeline(tl);
 	timeline = tl;
-	timelineKind = kind;
 	return tl;
 }
 
 function finish() {
 	if (useIntroStore.getState().status === "done") return;
 	useIntroStore.setState({ status: "done" });
-	try {
-		localStorage.setItem(SEEN_KEY, "1");
-	} catch {
-		// Storage can be blocked; the visitor just sees the full intro again.
-	}
-}
-
-function hasSeenIntro() {
-	try {
-		return localStorage.getItem(SEEN_KEY) === "1";
-	} catch {
-		return false;
-	}
 }
 
 export function prefersReducedMotion() {
@@ -87,15 +53,15 @@ export function prefersReducedMotion() {
  */
 export function showFinalState(reducedMotion: boolean) {
 	useIntroStore.setState({ reducedMotion });
-	build("full").progress(1);
+	build().progress(1);
 	finish();
 }
 
-/** Starts the intro once, after the name is ready: short if seen before. */
+/** Starts the intro once, after the name is ready. */
 export function beginIntro() {
 	if (useIntroStore.getState().status !== "waiting") return;
 	useIntroStore.setState({ status: "playing" });
-	build(hasSeenIntro() ? "short" : "full").play();
+	build().play();
 }
 
 /** Jumps to the final state. Ignored while a dev scrub has the timeline paused. */
@@ -110,13 +76,13 @@ export function skipIntro() {
 export function replayIntro() {
 	resetDeck(true);
 	useIntroStore.setState({ status: "playing" });
-	build("full").play(0);
+	build().play(0);
 }
 
 /** Development scrubbing: pauses the full intro at `seconds`. */
 export function seekIntro(seconds: number) {
 	resetDeck(false);
-	const tl = timeline && timelineKind === "full" ? timeline : build("full");
+	const tl = timeline ?? build();
 	tl.pause();
 	tl.time(seconds, true);
 	useIntroStore.setState({ status: seconds >= tl.duration() ? "done" : "playing" });
@@ -126,6 +92,5 @@ export function seekIntro(seconds: number) {
 export function resetIntro() {
 	timeline?.kill();
 	timeline = null;
-	timelineKind = null;
 	useIntroStore.setState({ status: "waiting", reducedMotion: false });
 }
