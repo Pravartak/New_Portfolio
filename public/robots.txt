@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://pravartakambhore.com/sitemap.xml
+Sitemap: https://www.pravartakambhore.com/sitemap.xml
